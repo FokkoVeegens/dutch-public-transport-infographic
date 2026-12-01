@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Dutch public transport year</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/chart.umd.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>My Dutch public transport year</h1>
+    <p class="tagline">Turn your NS journey history into an overview. Your file is processed in this browser and never uploaded to any server or service. This page is not related to NS in any way.</p>
+  </header>
+
+  <main>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <section id="empty-state" hidden>
+      <div class="card guidance" id="guidance">
+        <h2>How to get your journey data</h2>
+        <ol>
+          <li>This page requires you to have a <strong>Mijn NS</strong> account. If you do not have one yet, click the <strong>Activate your account</strong> button on <a href="https://www.ns.nl/en/mijnnszakelijk/login/">https://www.ns.nl/en/mijnnszakelijk/login/</a>.</li>
+          <li>Open <a href="https://www.ns.nl/en/mijnnszakelijk/login/">https://www.ns.nl/en/mijnnszakelijk/login/</a> in your browser.</li>
+          <li>Click <strong>Cardholder</strong> (employee).</li>
+          <li>Log in.</li>
+          <li>Click <strong>Travel history</strong>.</li>
+          <li>Select a date range, for example <strong>01-01-2026 - 01-12-2026</strong>.</li>
+          <li>Click <strong>View trips and transactions</strong>.</li>
+          <li>Click the <strong>Download to Excel</strong> button at the top-right.</li>
+          <li>Upload the Excel file to this page.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>Load your journey export</h2>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="file-input" accept=".xls,.xlsx,.csv">
+          <span class="dropzone-title">Drop your <strong>.xls</strong> file here or click to choose</span>
+          <span class="dropzone-hint">The export from your travel history (.xls, .xlsx or .csv). It stays on your device.</span>
+        </label>
+        <p class="privacy-note">After loading, only the trip details needed for the charts (date, time, product, from, to, fare) are kept in this browser's local storage, so the dashboard is still here next time. Card numbers and names are not stored. You can remove the data at any time.</p>
+      </div>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="savings-banner" id="savings-banner" role="status" hidden>
+        <span class="savings-banner-icon" aria-hidden="true">€</span>
+        <span class="savings-banner-text" id="savings-banner-text"></span>
+        <a class="savings-banner-link" href="#savings-card">See the comparison ↓</a>
+        <button type="button" class="savings-banner-close" id="savings-banner-close" aria-label="Hide this message">×</button>
+      </div>
+
+      <div class="toolbar card">
+        <label>Year
+          <select id="year-select"></select>
+        </label>
+        <span id="data-info" class="muted"></span>
+        <span class="spacer"></span>
+        <label class="button secondary">Load another file
+          <input type="file" id="replace-input" accept=".xls,.xlsx,.csv" hidden>
+        </label>
+        <button type="button" id="clear-button" class="secondary danger">Remove my data</button>
+      </div>
+
+      <div class="kpis">
+        <div class="card kpi"><span class="kpi-label">Trips</span><span class="kpi-value" id="kpi-trips"></span><span class="kpi-sub" id="kpi-trips-sub"></span></div>
+        <div class="card kpi"><span class="kpi-label">Total distance</span><span class="kpi-value" id="kpi-total"></span><span class="kpi-sub" id="kpi-total-sub"></span></div>
+        <div class="card kpi"><span class="kpi-label">Average distance</span><span class="kpi-value" id="kpi-avg"></span><span class="kpi-sub" id="kpi-avg-sub"></span></div>
+      </div>
+
+      <div class="card" id="estimate-panel" hidden>
+        <h2>Missing distances</h2>
+        <p id="estimate-text"></p>
+        <div class="estimate-actions">
+          <button type="button" id="estimate-button">Estimate with OpenStreetMap</button>
+          <button type="button" id="estimate-cancel" class="secondary" hidden>Cancel</button>
+          <span id="estimate-progress" class="muted" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <h2>Kilometres per month</h2>
+        <p class="muted">Stacked by transport type. Trips without a known distance are not included.</p>
+        <div class="chart-wrap"><canvas id="monthly-chart" aria-label="Kilometres per month by transport type"></canvas></div>
+      </div>
+
+      <div class="card" id="class-card" hidden>
+        <h2>1st or 2nd class</h2>
+        <div class="class-layout">
+          <div class="class-stats" id="class-stats"></div>
+          <div class="chart-wrap class-chart"><canvas id="class-chart" aria-label="Train kilometres per month by class"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card chart-card">
+          <h2>Favourite hours to travel</h2>
+          <p class="muted" id="hours-note">Trips by check-in hour.</p>
+          <div class="chart-wrap"><canvas id="hours-chart" aria-label="Trips by check-in hour"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Week rhythm</h2>
+          <p class="muted">Check-ins per weekday and hour. Darker means more trips.</p>
+          <div class="heatmap-wrap"><table class="heatmap" id="heatmap"></table></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Insights</h2>
+        <div class="insights" id="insights"></div>
+      </div>
+
+      <div class="card">
+        <h2>Top routes</h2>
+        <table class="routes">
+          <thead><tr><th>Route</th><th>Type</th><th class="num">Trips</th><th class="num">Km</th></tr></thead>
+          <tbody id="routes-body"></tbody>
+        </table>
+      </div>
+
+      <section class="card savings-card" id="savings-card" aria-labelledby="savings-title" hidden>
+        <div class="savings-head">
+          <span class="savings-badge" aria-hidden="true">€</span>
+          <div>
+            <p class="savings-eyebrow">Money-saving check</p>
+            <h2 id="savings-title">Could a train subscription save you money?</h2>
+          </div>
+        </div>
+        <div id="savings-summary" class="savings-summary"></div>
+        <details class="savings-details" open>
+          <summary>Compare all NS options</summary>
+          <table class="routes savings-table">
+            <thead><tr><th>Option</th><th class="num">Per month</th><th class="num">Estimated cost</th><th class="num">Difference</th></tr></thead>
+            <tbody id="savings-body"></tbody>
+          </table>
+        </details>
+        <p class="muted savings-note" id="savings-note"></p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Train distances are NS tariff distances based on
+    <a href="https://www.rijdendetreinen.nl/open-data/treinstations">station</a> and
+    <a href="https://www.rijdendetreinen.nl/open-data/tariefafstanden">tariff-distance</a> open data from Rijden de Treinen.
+    Optional estimates use <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> via Nominatim.
+    <p class="disclaimer-note">This site is provided for informational purposes only. Information, estimates and calculations may be incomplete or inaccurate. Use this site at your own risk. To the fullest extent permitted by applicable law, the site owner accepts no liability for any loss or damage arising from the use of, or reliance on, information provided on this site.</p>
+  </footer>
+</body>
+</html>

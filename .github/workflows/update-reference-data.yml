@@ -1,0 +1,41 @@
+name: Update reference data
+
+on:
+  schedule:
+    - cron: '23 5 1 * *'   # 1st of every month, 05:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-reference-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - id: update
+        name: Check Rijden de Treinen for newer station and tariff-distance files
+        run: node scripts/update-reference-data.mjs
+        env:
+          PR_BODY_FILE: ${{ runner.temp }}/reference-data-pr.md
+
+      - if: steps.update.outputs.changed == 'true'
+        run: npm test
+
+      - if: steps.update.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: automation/reference-data
+          delete-branch: true
+          commit-message: Update station and tariff-distance data
+          title: Update station and tariff-distance data
+          body-path: ${{ runner.temp }}/reference-data-pr.md

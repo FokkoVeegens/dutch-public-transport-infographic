@@ -1,0 +1,1 @@
+- When writing GitHub Actions, SHA pin every action and make sure to always verify using `gh api` to check the latest commit and version of the action.
