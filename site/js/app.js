@@ -59,7 +59,7 @@ function writeJson(key, value) {
 async function loadReference() {
   if (state.ref) return state.ref;
   const [stations, tariffs] = await Promise.all([
-    fetch('data/stations-2022-01.csv').then((r) => { if (!r.ok) throw new Error('stations'); return r.text(); }),
+    fetch('data/stations-2023-09.csv').then((r) => { if (!r.ok) throw new Error('stations'); return r.text(); }),
     fetch('data/tariff-distances-2022-01.csv').then((r) => { if (!r.ok) throw new Error('tariffs'); return r.text(); }),
   ]);
   state.ref = buildReference(stations, tariffs);

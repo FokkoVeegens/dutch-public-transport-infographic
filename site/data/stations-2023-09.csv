@@ -13,7 +13,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 14,AKM,8400049,Akkrum,Akkrum,Akkrum,akkrum,NL,stoptreinstation,53.046390533447,5.843611240387
 15,ALBERT,8774164,Albertv.,Albertville,Albertville,albertville,F,intercitystation,45.67302,6.38306
 26,AMR,8400050,Alkmaar,Alkmaar,Alkmaar,alkmaar,NL,knooppuntIntercitystation,52.63777923584,4.7397222518921
-28,AMRN,8400052,"Alkmaar N","Alkmaar N.","Alkmaar Noord",alkmaar-noord,NL,stoptreinstation,52.643890380859,4.7641668319702
+28,AMRN,8400052,"Alkmaar N","Alkmaar Noord","Alkmaar Noord",alkmaar-noord,NL,stoptreinstation,52.643890380859,4.7641668319702
 25,AML,8400051,Almelo,Almelo,Almelo,almelo,NL,knooppuntIntercitystation,52.358055114746,6.6538887023926
 27,AMRI,8400520,"de Riet","de Riet","Almelo de Riet",almelo-de-riet,NL,stoptreinstation,52.341945648193,6.6666665077209
 18,ALMB,8400081,Buiten,Buiten,"Almere Buiten",almere-buiten,NL,stoptreinstation,52.394165039062,5.2780556678772
@@ -36,7 +36,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 393,RAI,8400056,RAI,RAI,"Amsterdam RAI",amsterdam-rai,NL,stoptreinstation,52.337223052979,4.8902778625488
 48,ASSP,8400235,Scienceprk,"Science Park","Amsterdam Science Park",amsterdam-science-park,NL,stoptreinstation,52.35526,4.94651
 50,ASS,8400059,Sloterdijk,Sloterdijk,"Amsterdam Sloterdijk",amsterdam-sloterdijk,NL,knooppuntIntercitystation,52.388889312744,4.8377776145935
-46,ASDZ,8400061,"Amsterdm Z","Amsterdam Z.","Amsterdam Zuid",amsterdam-zuid,NL,intercitystation,52.338889,4.872356
+46,ASDZ,8400061,"Amsterdm Z","Amsterdam Zuid","Amsterdam Zuid",amsterdam-zuid,NL,intercitystation,52.338889,4.872356
 840,AMST,8101049,Amstetten,"Amstetten NÖ","Amstetten NÖ",amstetten-no,A,intercitystation,48.578476,9.873496
 29,ANA,8400065,"Anna Paulo","Anna Paulowna","Anna Paulowna",anna-paulowna,NL,stoptreinstation,52.867221832275,4.8111109733581
 699,BERCH,8821121,Antw-Berch,Antw-Berchem,Antwerpen-Berchem,antwerpen-berchem,B,knooppuntIntercitystation,51.198914,4.4332
@@ -53,7 +53,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 6,AH,8400071,"Arnhem C","Arnhem C.","Arnhem Centraal",arnhem-centraal,NL,knooppuntIntercitystation,51.985000610352,5.8991665840149
 10,AHPR,8400075,Presikhaaf,Presikhaaf,"Arnhem Presikhaaf",arnhem-presikhaaf,NL,stoptreinstation,51.988056182861,5.9438886642456
 9,AHP,8400072,Velperprt,Velperpoort,"Arnhem Velperpoort",arnhem-velperpoort,NL,stoptreinstation,51.985279083252,5.9194445610046
-11,AHZ,8400227,"Arnhem Z","Arnhem Z.","Arnhem Zuid",arnhem-zuid,NL,stoptreinstation,51.955001831055,5.8519444465637
+11,AHZ,8400227,"Arnhem Z","Arnhem Zuid","Arnhem Zuid",arnhem-zuid,NL,stoptreinstation,51.955001831055,5.8519444465637
 49,ASN,8400073,Assen,Assen,Assen,assen,NL,knooppuntIntercitystation,52.991664886475,6.5708332061768
 557,MA,8002140,Augsburg,"Augsburg Hbf","Augsburg Hbf",augsburg-hbf,D,sneltreinstation,48.365430714393,10.88547706604
 55,AVTGV,8731896,Avignon,"Avignon TGV","Avignon TGV",avignon-tgv,F,megastation,43.92194,4.78604
@@ -65,8 +65,8 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 74,BF,8400089,Baflo,Baflo,Baflo,baflo,NL,stoptreinstation,53.3608969,6.5185581
 98,BRD,8400090,Barendrcht,Barendrecht,Barendrecht,barendrecht,NL,stoptreinstation,51.854721069336,4.5533332824707
 87,BNC,8400091,"Barnevld C","Barneveld C.","Barneveld Centrum",barneveld-centrum,NL,stoptreinstation,52.139999389648,5.590277671814
-89,BNN,8400092,"Barnevld N","Barneveld N.","Barneveld Noord",barneveld-noord,NL,stoptreinstation,52.161388397217,5.5980553627014
-764,BNZ,8400115,"Barnevld Z","Barneveld Z.","Barneveld Zuid",barneveld-zuid,NL,stoptreinstation,52.128853,5.60246
+89,BNN,8400092,"Barnevld N","Barneveld Noord","Barneveld Noord",barneveld-noord,NL,stoptreinstation,52.161388397217,5.5980553627014
+764,BNZ,8400115,"Barnevld Z","Barneveld Zuid","Barneveld Zuid",barneveld-zuid,NL,stoptreinstation,52.128853,5.60246
 59,BASELB,8014431,"Basel Bad","Basel Bad Bf","Basel Bad Bf",basel-bad-bf,D,stoptreinstation,47.56815,7.6073
 60,BASELS,8500010,"Basel SBB","Basel SBB","Basel SBB",basel-sbb,CH,megastation,47.5474,7.58956
 64,BDM,8400094,Bedum,Bedum,Bedum,bedum,NL,stoptreinstation,53.3068857,6.593054
@@ -89,6 +89,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 83,BLL,8400118,Bloemendl,Bloemendaal,Bloemendaal,bloemendaal,NL,stoptreinstation,52.404167175293,4.6275000572205
 63,BDG,8400121,Bodegraven,Bodegraven,Bodegraven,bodegraven,NL,stoptreinstation,52.081390380859,4.7461109161377
 567,KBOI,8015128,Boisheim,Boisheim,Boisheim,boisheim,D,intercitystation,51.274323,6.274591
+679,ALESS,8305043,"Bologna C","Bologna Centrale","Bologna Centrale",bologna-centrale,I,intercitystation,44.506389,11.341944
 572,EBEO,8010385,Bönen,Bönen,Bönen,bonen,D,stoptreinstation,51.598015,7.757296
 92,BONN,8015485,"Bonn Hbf","Bonn Hbf","Bonn Hbf",bonn-hbf,D,stoptreinstation,50.732014164675,7.0971250534058
 833,KBB,8015577,Bonn-Beuel,Bonn-Beuel,Bonn-Beuel,bonn-beuel,D,intercitystation,50.738611,7.127778
@@ -117,13 +118,14 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 62,BDE,8400140,Bunde,Bunde,Bunde,bunde,NL,stoptreinstation,50.896945953369,5.7366666793823
 573,BUENDE,8021173,"Bünde (W)","Bünde (Westf)","Bünde (Westf)",bunde-westf,D,stoptreinstation,52.202075,8.573876
 88,BNK,8400141,Bunnik,Bunnik,Bunnik,bunnik,NL,stoptreinstation,52.063056945801,5.1944446563721
-108,BSMZ,8400145,"Bussum Z","Bussum Z.","Bussum Zuid",bussum-zuid,NL,stoptreinstation,52.26583480835,5.1630554199219
+108,BSMZ,8400145,"Bussum Z","Bussum Zuid","Bussum Zuid",bussum-zuid,NL,stoptreinstation,52.26583480835,5.1630554199219
 119,CPS,8400147,Schollevr,Schollevaar,"Capelle Schollevaar",capelle-schollevaar,NL,stoptreinstation,51.954166412354,4.5841665267944
 113,CAS,8400151,Castricum,Castricum,Castricum,castricum,NL,intercitystation,52.545833587646,4.6586112976074
 114,CHAMB,8774100,Chambéry,Chambéry,Chambéry,chambery,F,intercitystation,45.57127,5.91953
 120,CVM,8400152,Chevremont,Chevremont,Chevremont,chevremont,NL,stoptreinstation,50.876110076904,6.0597224235535
 574,ECMF,8021119,Coesfeld,"Coesfeld (Westf)","Coesfeld (Westf)",coesfeld-westf,D,stoptreinstation,51.939,7.1642
 117,CO,8400153,Coevorden,Coevorden,Coevorden,coevorden,NL,knooppuntSneltreinstation,52.663612365723,6.7355556488037
+575,COMO,8301307,"Como S. G","Como S. Giovanni","Como S. Giovanni",como-s-giovanni,I,intercitystation,45.80889,9.071944
 115,CK,8400155,Cuijk,Cuijk,Cuijk,cuijk,NL,stoptreinstation,51.726682587905,5.8742952346802
 116,CL,8400154,Culemborg,Culemborg,Culemborg,culemborg,NL,stoptreinstation,51.946666717529,5.2269444465637
 121,DA,8400164,Daarlervn,Daarlerveen,Daarlerveen,daarlerveen,NL,stoptreinstation,52.4407702,6.5759947
@@ -136,7 +138,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 144,DT,8400170,Delft,Delft,Delft,delft,NL,knooppuntIntercitystation,52.00666809082,4.3563890457153
 147,DTCP,8400166,"Delft Camp","Delft Campus","Delft Campus",delft-campus,NL,stoptreinstation,51.990833282471,4.3647222518921
 158,DZ,8400171,Delfzijl,Delfzijl,Delfzijl,delfzijl,NL,stoptreinstation,53.3336625,6.9240797
-159,DZW,8400175,"Delfzijl W","Delfzijl W.","Delfzijl West",delfzijl-west,NL,stoptreinstation,53.3320834,6.9069092
+159,DZW,8400175,"Delfzijl W","Delfzijl West","Delfzijl West",delfzijl-west,NL,stoptreinstation,53.3320834,6.9069092
 132,DLD,8400179,"Den Dolder","Den Dolder","Den Dolder",den-dolder,NL,knooppuntStoptreinstation,52.140277862549,5.2427778244019
 214,GVC,8400282,"Den Haag C","Den Haag C.","Den Haag Centraal",den-haag-centraal,NL,megastation,52.080276489258,4.3249998092651
 213,GV,8400280,"Dn Haag HS","Den Haag HS","Den Haag HS",den-haag-hs,NL,knooppuntIntercitystation,52.069721221924,4.3225002288818
@@ -145,20 +147,20 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 216,GVMW,8400279,Moerwijk,Moerwijk,"Den Haag Moerwijk",den-haag-moerwijk,NL,stoptreinstation,52.053890228271,4.3086109161377
 525,YPB,8400379,Ypenburg,Ypenburg,"Den Haag Ypenburg",den-haag-ypenburg,NL,stoptreinstation,52.055278778076,4.39222240448
 229,HDR,8400311,"Den Helder","Den Helder","Den Helder",den-helder,NL,intercitystation,52.955276489258,4.7611112594605
-230,HDRZ,8400303,"Dn Heldr Z","Den Helder Z.","Den Helder Zuid",den-helder-zuid,NL,stoptreinstation,52.932498931885,4.7641668319702
+230,HDRZ,8400303,"Dn Heldr Z","Den Helder Zuid","Den Helder Zuid",den-helder-zuid,NL,stoptreinstation,52.932498931885,4.7641668319702
 137,DN,8400172,Deurne,Deurne,Deurne,deurne,NL,stoptreinstation,51.455833435059,5.7888889312744
 153,DV,8400173,Deventer,Deventer,Deventer,deventer,NL,knooppuntIntercitystation,52.257499694824,6.1605553627014
 154,DVC,8400185,Colmschate,Colmschate,"Deventer Colmschate",deventer-colmschate,NL,stoptreinstation,52.2502784729,6.2144446372986
 128,DID,8400174,Didam,Didam,Didam,didam,NL,stoptreinstation,51.933502,6.1324106
 135,DMN,8400165,Diemen,Diemen,Diemen,diemen,NL,stoptreinstation,52.34515,4.967566
-136,DMNZ,8400163,"Diemen Z","Diemen Z.","Diemen Zuid",diemen-zuid,NL,stoptreinstation,52.330276489258,4.9558334350586
+136,DMNZ,8400163,"Diemen Z","Diemen Zuid","Diemen Zuid",diemen-zuid,NL,stoptreinstation,52.330276489258,4.9558334350586
 750,GDP,8831112,Diepenbeek,Diepenbeek,Diepenbeek,diepenbeek,B,stoptreinstation,50.910278,5.419722
 141,DR,8400176,Dieren,Dieren,Dieren,dieren,NL,intercitystation,52.044998168945,6.1030554771423
 145,DTC,8400177,Doetinchem,Doetinchem,Doetinchem,doetinchem,NL,knooppuntStoptreinstation,51.9585962,6.2962148
 146,DTCH,8400184,"De Huet","De Huet","Doetinchem De Huet",doetinchem-de-huet,NL,stoptreinstation,51.9591413,6.2598521
 124,DDR,8400180,Dordrecht,Dordrecht,Dordrecht,dordrecht,NL,knooppuntIntercitystation,51.807220458984,4.668333530426
 125,DDRS,8400186,Stadspldrs,Stadspolders,"Dordrecht Stadspolders",dordrecht-stadspolders,NL,stoptreinstation,51.801944732666,4.7166666984558
-126,DDZD,8400181,"Dordrcht Z","Dordrecht Z.","Dordrecht Zuid",dordrecht-zuid,NL,stoptreinstation,51.790000915527,4.6713891029358
+126,DDZD,8400181,"Dordrcht Z","Dordrecht Zuid","Dordrecht Zuid",dordrecht-zuid,NL,stoptreinstation,51.790000915527,4.6713891029358
 577,EDD,8010101,"Dortmund D","Dortmund Derne","Dortmund Derne",dortmund-derne,D,stoptreinstation,51.56754,7.52855
 578,EDO,8010053,Dortmund,"Dortmund Hbf","Dortmund Hbf",dortmund-hbf,D,knooppuntIntercitystation,51.517896,7.45929
 579,EDKD,8010102,"Dortmund K","Dortmund Kirchd.","Dortmund Kirchderne",dortmund-kirchderne,D,stoptreinstation,51.547076,7.510099
@@ -182,10 +184,10 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 784,EHS,8400196,Strijp-S,Strijp-S,"Eindhoven Strijp-S",eindhoven-strijp-s,NL,stoptreinstation,51.451110839844,5.4558334350586
 625,LKR,8821071,Ekeren,Ekeren,Ekeren,ekeren,B,stoptreinstation,51.2816099,4.4341227
 184,EST,8400207,Elst,Elst,Elst,elst,NL,knooppuntStoptreinstation,51.916942596435,5.8550000190735
-825,EL,8033415,Elten,Elten,Elten,elten,D,stoptreinstation,51.8743,6.15417
 173,EMN,8400208,Emmen,Emmen,Emmen,emmen,NL,sneltreinstation,52.790000915527,6.8994445800781
-174,EMNZ,8400407,"Emmen Z","Emmen Z.","Emmen Zuid",emmen-zuid,NL,sneltreinstation,52.748866374691,6.8747806549072
+174,EMNZ,8400407,"Emmen Z","Emmen Zuid","Emmen Zuid",emmen-zuid,NL,sneltreinstation,52.748866374691,6.8747806549072
 171,EM,8010288,Emmerich,Emmerich,Emmerich,emmerich,D,knooppuntStoptreinstation,51.834283,6.255718
+825,EL,8033415,Elten,Emmerich-Elten,Emmerich-Elten,emmerich-elten,D,stoptreinstation,51.8743,6.15417
 170,EKZ,8400210,Enkhuizen,Enkhuizen,Enkhuizen,enkhuizen,NL,stoptreinstation,52.699165344238,5.286388874054
 585,EENP,8008134,Ennepetal,Ennepetal,Ennepetal,ennepetal,D,stoptreinstation,51.304892,7.343285
 178,ES,8400212,Enschede,Enschede,Enschede,enschede,NL,knooppuntIntercitystation,52.222499847412,6.8899998664856
@@ -193,11 +195,12 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 785,ESK,8400221,Kennispark,Kennispark,"Enschede Kennispark",enschede-kennispark,NL,stoptreinstation,52.23749923706,6.8388891220093
 586,EEPE,8021126,"Epe (West)","Epe (Westf)","Epe (Westf)",epe-westf,D,stoptreinstation,52.18346,7.03009
 172,EML,8400216,Ermelo,Ermelo,Ermelo,ermelo,NL,stoptreinstation,52.301666259766,5.6147222518921
-183,ESN,8821402,"Essen (B)","Essen (B)","Essen (B)",essen-b,B,stoptreinstation,51.46261,4.45129
+183,ESN,8821402,Essen,Essen,Essen,essen,B,stoptreinstation,51.46261,4.45129
 185,ETN,8400218,Etten-Leur,Etten-Leur,Etten-Leur,etten-leur,NL,intercitystation,51.57500076294,4.6358332633972
 165,EGH,8400338,Eygelshov,Eygelshoven,Eygelshoven,eygelshoven,NL,stoptreinstation,50.890556335449,6.0450000762939
 166,EGHM,8400234,"Eygelsh M","Eygelshoven Mrkt","Eygelshoven Markt",eygelshoven-markt,NL,stoptreinstation,50.896049819644,6.0602474212646
 786,FWD,8400638,Feanwâlden,Feanwâlden,Feanwâlden,feanwalden,NL,stoptreinstation,53.2351834,5.9886615
+689,LIVOR,8306900,"Firenze C","Firenze Campo M","Firenze Campo di Marte",firenze-campo-di-marte,I,intercitystation,43.776667,11.276667
 187,FN,8400232,Franeker,Franeker,Franeker,franeker,NL,stoptreinstation,53.1824488,5.5483094
 186,FFFM,8011068,Frankfurt,"Frankfurt Hbf","Frankfurt (M) Hbf",frankfurt-m-hbf,D,knooppuntIntercitystation,50.1071222,8.6638338
 828,FFS,8011065,Frankf.Süd,"Frankfurt (M)Süd","Frankfurt (Main) Süd",frankfurt-main-sud,D,intercitystation,50.099444,8.686389
@@ -206,8 +209,9 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 199,GDR,8400241,Gaanderen,Gaanderen,Gaanderen,gaanderen,NL,stoptreinstation,51.93074,6.3486
 198,GDM,8400244,Geldermlsn,Geldermalsen,Geldermalsen,geldermalsen,NL,knooppuntStoptreinstation,51.88301,5.27127
 209,GP,8400245,Geldrop,Geldrop,Geldrop,geldrop,NL,knooppuntStoptreinstation,51.419723510742,5.5505557060242
-203,GLN,8400246,"Geleen O","Geleen O.","Geleen Oost",geleen-oost,NL,stoptreinstation,50.966945648193,5.8430557250977
+203,GLN,8400246,"Geleen O","Geleen Oost","Geleen Oost",geleen-oost,NL,stoptreinstation,50.966945648193,5.8430557250977
 320,LUT,8400248,Geleen-Lut,Geleen-Lut.,Geleen-Lutterade,geleen-lutterade,NL,stoptreinstation,50.975555419922,5.8247222900391
+845,FGSP,8892007,"Gent St. P","Gent St. Pieters","Gent Sint Pieters",gent-sint-pieters,B,stoptreinstation,51.0361744,3.7108469
 218,GZ,8400251,Gilze-Rij,Gilze-Rijen,Gilze-Rijen,gilze-rijen,NL,stoptreinstation,51.583610534668,4.9261112213135
 194,GBR,8400262,Glanerbrug,Glanerbrug,Glanerbrug,glanerbrug,NL,stoptreinstation,52.218612670898,6.9744443893433
 753,LGL,8841731,Glons,Glons,Glons,glons,B,stoptreinstation,50.750277,5.535278
@@ -215,6 +219,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 207,GO,8400254,Goor,Goor,Goor,goor,NL,stoptreinstation,52.230278015137,6.5844445228577
 597,TGO,8029066,Göppingen,Göppingen,Göppingen,goppingen,D,sneltreinstation,48.700191,9.651685
 210,GR,8400256,Gorinchem,Gorinchem,Gorinchem,gorinchem,NL,knooppuntStoptreinstation,51.833889007568,4.9683332443237
+846,HOJE,7401318,"Göteborg C","Göteborg Central","Göteborg Central",goteborg-central,S,intercitystation,57.708889,11.973333
 195,GD,8400258,Gouda,Gouda,Gouda,gouda,NL,knooppuntIntercitystation,52.017501831055,4.7044444084167
 196,GDG,8400257,Goverwelle,Goverwelle,"Gouda Goverwelle",gouda-goverwelle,NL,stoptreinstation,52.014999389648,4.7408332824707
 193,GBG,8400259,Gramsbergn,Gramsbergen,Gramsbergen,gramsbergen,NL,stoptreinstation,52.60916519165,6.6758332252502
@@ -222,7 +227,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 192,G,8021128,Gronau,"Gronau (Westf.)","Gronau (Westf.)",gronau-westf,D,knooppuntStoptreinstation,52.21521,7.022109
 204,GN,8400263,Groningen,Groningen,Groningen,groningen,NL,knooppuntIntercitystation,53.210556030273,6.5647220611572
 201,GERP,8400238,Europapark,Europapark,"Groningen Europapark",groningen-europapark,NL,stoptreinstation,53.20480027,6.5854178
-206,GNN,8400264,"Groningn N","Groningen N.","Groningen Noord",groningen-noord,NL,stoptreinstation,53.2301469,6.5563172
+206,GNN,8400264,"Groningn N","Groningen Noord","Groningen Noord",groningen-noord,NL,stoptreinstation,53.2301469,6.5563172
 217,GW,8400266,Grou-Jirns,Grou-Jirnsum,Grou-Jirnsum,grou-jirnsum,NL,stoptreinstation,53.088890075684,5.8225002288818
 598,MGZB,8002084,Günzburg,Günzburg,Günzburg,gunzburg,D,sneltreinstation,48.460226,10.278707
 244,HLM,8400285,Haarlem,Haarlem,Haarlem,haarlem,NL,knooppuntIntercitystation,52.38777923584,4.6383333206177
@@ -257,8 +262,8 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 705,LKM,8824224,Hemiksem,Hemiksem,Hemiksem,hemiksem,B,stoptreinstation,51.13624,4.33828
 251,HMN,8400315,Hemmen-D,Hemmen-Dodew.,Hemmen-Dodewaard,hemmen-dodewaard,NL,stoptreinstation,51.9222129,5.6737254
 233,HGL,8400316,Hengelo,Hengelo,Hengelo,hengelo,NL,knooppuntIntercitystation,52.261665344238,6.7938890457153
-686,HGLG,8400433,Gezondhprk,"Hengelo Gezondh.","Hengelo Gezondheidspark",hengelo-gezondheidspark,NL,stoptreinstation,52.261667,6.773611
-234,HGLO,8400312,"Hengelo O","Hengelo O.","Hengelo Oost",hengelo-oost,NL,stoptreinstation,52.268890380859,6.8194446563721
+686,HGLG,8400433,Gezondhprk,"Hengelo Gezondh.","Hengelo Gezondheidspark",hengelo-gezondheidspark,NL,stoptreinstation,52.261667,6.767778
+234,HGLO,8400312,"Hengelo O","Hengelo Oost","Hengelo Oost",hengelo-oost,NL,stoptreinstation,52.268890380859,6.8194446563721
 755,LHS,8841608,Herstal,Herstal,Herstal,herstal,B,stoptreinstation,50.66076,5.62231
 275,HZ,8015190,Herzogenr,Herzogenrath,Herzogenrath,herzogenrath,D,stoptreinstation,50.870916,6.094486
 237,HIL,8400329,Hillegom,Hillegom,Hillegom,hillegom,NL,stoptreinstation,52.302501678467,4.5655555725098
@@ -278,6 +283,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 239,HKS,8400334,Hoogkrspl,Hoogkarspel,Hoogkarspel,hoogkarspel,NL,stoptreinstation,52.69055557251,5.1838889122009
 252,HN,8400337,Hoorn,Hoorn,Hoorn,hoorn,NL,knooppuntIntercitystation,52.644721984863,5.0555553436279
 253,HNK,8400336,"Hoorn Kers",Kersenboogerd,"Hoorn Kersenboogerd",hoorn-kersenboogerd,NL,stoptreinstation,52.653610229492,5.0855555534363
+603,HOPF,8101168,Hopfgarten,Hopfgarten,Hopfgarten,hopfgarten,A,stoptreinstation,47.45525,12.14921
 265,HRT,8400339,Horst-Sev,Horst-Sevenum,Horst-Sevenum,horst-sevenum,NL,stoptreinstation,51.426387786865,6.0422220230103
 267,HTN,8400340,Houten,Houten,Houten,houten,NL,knooppuntStoptreinstation,52.03402,5.16821
 268,HTNC,8400335,Castellum,Castellum,"Houten Castellum",houten-castellum,NL,stoptreinstation,52.01701,5.17949
@@ -289,7 +295,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 289,KN,8015130,Kaldenkir,Kaldenkirchen,Kaldenkirchen,kaldenkirchen,D,stoptreinstation,51.327184,6.203225
 606,FKTH,8821444,Kalmthout,Kalmthout,Kalmthout,kalmthout,B,stoptreinstation,51.3909989,4.4668202
 294,KPN,8400353,Kampen,Kampen,Kampen,kampen,NL,stoptreinstation,52.559722900391,5.9216666221619
-688,KPNZ,8400360,"Kampen Z","Kampen Z.","Kampen Zuid",kampen-zuid,NL,stoptreinstation,52.5331,5.91309
+688,KPNZ,8400360,"Kampen Z","Kampen Zuid","Kampen Zuid",kampen-zuid,NL,stoptreinstation,52.5331,5.91309
 112,BZL,8400354,Kapelle-Bi,Kapelle-Biezel.,Kapelle-Biezelinge,kapelle-biezelinge,NL,stoptreinstation,51.480834960938,3.9561111927033
 608,LKP,8821535,Kapellen,Kapellen,Kapellen,kapellen,B,stoptreinstation,51.31362,4.43262
 609,KARLSR,8014228,Karlsruhe,"Karlsruhe Hbf","Karlsruhe Hbf",karlsruhe-hbf,D,intercitystation,48.9936223,8.400743
@@ -306,6 +312,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 831,KKM,8015541,Köln-Mülh.,Köln-Mülheim,Köln-Mülheim,koln-mulheim,D,intercitystation,50.958056,7.013333
 802,KZ,8400363,"Koog Zaan","Koog a.d. Zaan","Koog aan de Zaan",koog-aan-de-zaan,NL,stoptreinstation,52.458610534668,4.8055553436279
 288,KMW,8400366,Koudum-M,Koudum-Molkwerum,Koudum-Molkwerum,koudum-molkwerum,NL,stoptreinstation,52.9028197,5.4106913
+850,ODENS,8600858,Københavns,"Københavns Lufth","Københavns Lufthavn St",kobenhavns-lufthavn-st,DK,intercitystation,55.63,12.649167
 281,KBD,8400367,Krabbendke,Krabbendijke,Krabbendijke,krabbendijke,NL,stoptreinstation,51.433334350586,4.1169443130493
 286,KMA,8400368,Krommenie,Krommenie-Ass.,Krommenie-Assendelft,krommenie-assendelft,NL,stoptreinstation,52.49511,4.75417
 300,KW,8400369,Kropswolde,Kropswolde,Kropswolde,kropswolde,NL,stoptreinstation,53.1617362,6.7220882
@@ -344,9 +351,10 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 339,MRN,8400417,Maarn,Maarn,Maarn,maarn,NL,knooppuntStoptreinstation,52.064167022705,5.3699998855591
 327,MAS,8400419,Maarssen,Maarssen,Maarssen,maarssen,NL,stoptreinstation,52.135276794434,5.0336112976074
 342,MT,8400424,Maastricht,Maastricht,Maastricht,maastricht,NL,knooppuntIntercitystation,50.850276947021,5.7055554389954
-723,MTN,8400449,"Maastr. N","Maastricht N.","Maastricht Noord",maastricht-noord,NL,stoptreinstation,50.87087,5.71774
+723,MTN,8400449,"Maastr. N","Maastricht Noord","Maastricht Noord",maastricht-noord,NL,stoptreinstation,50.87087,5.71774
 344,MTR,8400426,Randwyck,Randwyck,"Maastricht Randwyck",maastricht-randwyck,NL,knooppuntStoptreinstation,50.838611602783,5.7172222137451
 788,FMZ,8019051,"Mainz Hbf","Mainz Hbf","Mainz Hbf",mainz-hbf,D,intercitystation,50.001117,8.25872
+847,RINGS,7402611,"Malmö C","Malmö Central","Malmö Central",malmo-central,S,intercitystation,55.609444,13.000833
 628,MANNHE,8014008,Mannheim,"Mannheim Hbf","Mannheim Hbf",mannheim-hbf,D,intercitystation,49.479354,8.468921
 333,MG,8400427,Mantgum,Mantgum,Mantgum,mantgum,NL,stoptreinstation,53.1296368,5.7131996
 338,MRB,8400428,Mariënberg,Mariënberg,Mariënberg,marienberg,NL,knooppuntSneltreinstation,52.50944519043,6.5752778053284
@@ -359,12 +367,14 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 337,MP,8400435,Meppel,Meppel,Meppel,meppel,NL,knooppuntStoptreinstation,52.69083404541,6.1975002288818
 629,EMTE,8021151,"Metelen L.","Metelen Land","Metelen Land",metelen-land,D,stoptreinstation,52.162444,7.254423
 329,MDB,8400436,Middelburg,Middelburg,Middelburg,middelburg,NL,stoptreinstation,51.494720458984,3.6172223091126
+691,DOMOD,8301645,"Milano G","Milano Garibaldi","Milano Porta Garibaldi",milano-porta-garibaldi,I,intercitystation,45.484722,9.187778
 774,BLTM,8841665,Milmort,Milmort,Milmort,milmort,B,stoptreinstation,50.69301,5.59983
 334,MINDEN,8013578,Minden,"Minden (Westf)","Minden (Westf)",minden-westf,D,stoptreinstation,52.290138,8.934728
 328,MCGB,8015165,Mönchengl,Mönchengladbach,"Mönchengladbach Hbf",monchengladbach-hbf,D,knooppuntIntercitystation,51.196583,6.446111
 335,MMLH,8400446,Mook-Molen,Molenhoek,Mook-Molenhoek,mook-molenhoek,NL,stoptreinstation,51.766262,5.879133
 336,MOUT,8774172,Moutiers-S,Moutiers-Salins,Moutiers-Salins-Brides,moutiers-salins-brides,F,stoptreinstation,45.48664,6.53105
 345,MUNCHH,8020347,München,"München Hbf","München Hbf",munchen-hbf,D,megastation,48.140203335951,11.558346748352
+844,STRAUB,8020234,"München O","München Ost","München Ost",munchen-ost,D,intercitystation,48.1275,11.605
 631,ENHF,8023783,"Münster ZN","Münster Zentr N.","Münster (W) Zentrum Nord",munster-w-zentrum-nord,D,stoptreinstation,51.984987,7.63861
 346,MUNST,8021011,Münster,"Münster (Westf)","Münster (Westf) Hbf",munster-westf-hbf,D,knooppuntIntercitystation,51.956892,7.635895
 632,ENBE,8021147,Münster-H,Münster-Häger,Münster-Häger,munster-hager,D,stoptreinstation,52.022327,7.562668
@@ -400,12 +410,13 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 377,OP,8400494,Opheusden,Opheusden,Opheusden,opheusden,NL,stoptreinstation,51.9261615,5.6371145
 378,OSNH,8021025,Osnabrück,"Osnabrück Hbf","Osnabrück Hbf",osnabruck-hbf,D,megastation,52.272851,8.061781
 367,O,8400495,Oss,Oss,Oss,oss,NL,knooppuntIntercitystation,51.765556335449,5.5322222709656
-383,OW,8400496,"Oss W","Oss W.","Oss West",oss-west,NL,stoptreinstation,51.758056640625,5.5055556297302
+383,OW,8400496,"Oss W","Oss West","Oss West",oss-west,NL,stoptreinstation,51.758056640625,5.5055556297302
 371,ODB,8400498,Oudenbosch,Oudenbosch,Oudenbosch,oudenbosch,NL,stoptreinstation,51.587776184082,4.5333333015442
 382,OVN,8400501,Overveen,Overveen,Overveen,overveen,NL,stoptreinstation,52.391109466553,4.6061110496521
 385,PARIS,8727100,Paris-Nord,Paris-Nord,Paris-Nord,paris-nord,F,megastation,48.87977,2.35575
 836,PASS,8026506,Passau,"Passau Hbf","Passau Hbf",passau-hbf,D,intercitystation,48.573426952347,13.450870513916
 638,TP,8029060,Plochingen,Plochingen,Plochingen,plochingen,D,sneltreinstation,48.71308,9.41081
+843,EPRA,8010286,Praest,Praest,Praest,praest,D,stoptreinstation,51.821944,6.345556
 640,EPRN,8010100,Preussen,Preussen,Preussen,preussen,D,stoptreinstation,51.58833,7.53933
 388,PMR,8400508,Purmerend,Purmerend,Purmerend,purmerend,NL,knooppuntStoptreinstation,52.50305557251,4.9536108970642
 387,PMO,8400506,Overwhere,Overwhere,"Purmerend Overwhere",purmerend-overwhere,NL,stoptreinstation,52.511390686035,4.9683332443237
@@ -432,13 +443,14 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 410,RTB,8400529,Blaak,Blaak,"Rotterdam Blaak",rotterdam-blaak,NL,stoptreinstation,51.920276641846,4.4888887405395
 411,RTD,8400530,"Rotterdm C","Rotterdam C.","Rotterdam Centraal",rotterdam-centraal,NL,megastation,51.92499923706,4.468888759613
 401,RLB,8400542,Lombardije,Lombardijen,"Rotterdam Lombardijen",rotterdam-lombardijen,NL,stoptreinstation,51.880001068115,4.531388759613
-412,RTN,8400531,"Rotterdm N","Rotterdam N.","Rotterdam Noord",rotterdam-noord,NL,stoptreinstation,51.942222595215,4.4816665649414
+412,RTN,8400531,"Rotterdm N","Rotterdam Noord","Rotterdam Noord",rotterdam-noord,NL,stoptreinstation,51.942222595215,4.4816665649414
 413,RTST,8400534,"R'dam Sta","R'dam Stadion","Rotterdam Stadion",rotterdam-stadion,NL,facultatiefStation,51.893890380859,4.5197219848633
-414,RTZ,8400533,"Rotterdm Z","Rotterdam Z.","Rotterdam Zuid",rotterdam-zuid,NL,stoptreinstation,51.904445648193,4.5102777481079
+414,RTZ,8400533,"Rotterdm Z","Rotterdam Zuid","Rotterdam Zuid",rotterdam-zuid,NL,stoptreinstation,51.904445648193,4.5102777481079
 715,FSV,8822848,Ruisbr-S,Ruisbroek-Sauv.,Ruisbroek-Sauvegarde,ruisbroek-sauvegarde,B,stoptreinstation,51.08115,4.32551
 400,RL,8400537,Ruurlo,Ruurlo,Ruurlo,ruurlo,NL,stoptreinstation,52.0810888,6.4492656
-435,SPTN,8400543,"Santprt N","Santpoort N.","Santpoort Noord",santpoort-noord,NL,stoptreinstation,52.43388748169,4.6325001716614
-436,SPTZ,8400544,"Santprt Z","Santpoort Z.","Santpoort Zuid",santpoort-zuid,NL,stoptreinstation,52.419723510742,4.6313886642456
+848,SCHARD,8101114,Salzburg,"Salzburg Hbf","Salzburg Hbf",salzburg-hbf,A,intercitystation,47.813056,13.045833
+435,SPTN,8400543,"Santprt N","Santpoort Noord","Santpoort Noord",santpoort-noord,NL,stoptreinstation,52.43388748169,4.6325001716614
+436,SPTZ,8400544,"Santprt Z","Santpoort Zuid","Santpoort Zuid",santpoort-zuid,NL,stoptreinstation,52.419723510742,4.6313886642456
 544,SSH,8400603,Sassenheim,Sassenheim,Sassenheim,sassenheim,NL,stoptreinstation,52.215278,4.517222
 449,SWD,8400547,Sauwerd,Sauwerd,Sauwerd,sauwerd,NL,stoptreinstation,53.29113,6.5404
 427,SGN,8400549,Schagen,Schagen,Schagen,schagen,NL,stoptreinstation,52.784442901611,4.8052778244019
@@ -460,9 +472,9 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 423,SDT,8400565,Sliedrecht,Sliedrecht,Sliedrecht,sliedrecht,NL,stoptreinstation,51.829723358154,4.7783331871033
 548,SDTB,8400497,Baanhoek,Baanhoek,"Sliedrecht Baanhoek",sliedrecht-baanhoek,NL,stoptreinstation,51.829722,4.743333
 429,SK,8400566,Sneek,Sneek,Sneek,sneek,NL,knooppuntStoptreinstation,53.0328688,5.6523969
-430,SKND,8400574,"Sneek N","Sneek N.","Sneek Noord",sneek-noord,NL,stoptreinstation,53.0409319,5.6631808
+430,SKND,8400574,"Sneek N","Sneek Noord","Sneek Noord",sneek-noord,NL,stoptreinstation,53.0409319,5.6631808
 438,ST,8400567,Soest,Soest,Soest,soest,NL,knooppuntStoptreinstation,52.173332214355,5.3099999427795
-448,STZ,8400571,"Soest Z","Soest Z.","Soest Zuid",soest-zuid,NL,stoptreinstation,52.165279388428,5.3030557632446
+448,STZ,8400571,"Soest Z","Soest Zuid","Soest Zuid",soest-zuid,NL,stoptreinstation,52.165279388428,5.3030557632446
 420,SD,8400569,Soestdijk,Soestdijk,Soestdijk,soestdijk,NL,stoptreinstation,52.183612823486,5.3000001907349
 417,SBK,8400572,Spaubeek,Spaubeek,Spaubeek,spaubeek,NL,stoptreinstation,50.94327,5.850529
 839,POLTEN,8101032,St.Pölten,"St.Pölten Hbf","St.Pölten Hbf",stpolten-hbf,A,intercitystation,48.20769,15.62591
@@ -505,9 +517,10 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 496,VSV,8400635,Varsseveld,Varsseveld,Varsseveld,varsseveld,NL,stoptreinstation,51.937257,6.458839
 543,VDM,8400636,Veendam,Veendam,Veendam,veendam,NL,knooppuntStoptreinstation,53.10324,6.88475
 489,VNDC,8400627,"Veenendl C","Veenendaal C.","Veenendaal Centrum",veenendaal-centrum,NL,knooppuntStoptreinstation,52.020000457764,5.548611164093
-490,VNDW,8400628,"Veenendl W","Veenendaal W.","Veenendaal West",veenendaal-west,NL,stoptreinstation,52.028057098389,5.531388759613
+490,VNDW,8400628,"Veenendl W","Veenendaal West","Veenendaal West",veenendaal-west,NL,stoptreinstation,52.028057098389,5.531388759613
 285,KLP,8400637,"De Klomp","De Klomp","Veenendaal-De Klomp",veenendaal-de-klomp,NL,stoptreinstation,52.045833587646,5.5738887786865
 491,VP,8400640,Velp,Velp,Velp,velp,NL,stoptreinstation,51.994720458984,5.9802780151367
+849,MEREL,8302593,Venezia,"Venezia Santa Lu","Venezia Santa Lucia",venezia-santa-lucia,I,intercitystation,45.4410734,12.3188549
 487,VL,8400644,Venlo,Venlo,Venlo,venlo,NL,knooppuntIntercitystation,51.363609313965,6.1727776527405
 492,VRY,8400646,Venray,Venray,Venray,venray,NL,knooppuntStoptreinstation,51.526568099007,6.0141777992248
 488,VLB,8400647,Vierlingsb,Vierlingsbeek,Vierlingsbeek,vierlingsbeek,NL,stoptreinstation,51.59193,5.99714
@@ -546,7 +559,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 515,WS,8400696,Winschoten,Winschoten,Winschoten,winschoten,NL,knooppuntStoptreinstation,53.1392377,7.035101
 516,WSM,8400697,Winsum,Winsum,Winsum,winsum,NL,stoptreinstation,53.3300994,6.5202905
 522,WW,8400698,Winterswk,Winterswijk,Winterswijk,winterswijk,NL,knooppuntStoptreinstation,51.9677307,6.7155181
-523,WWW,8400700,"Wintersw W","Winterswijk W.","Winterswijk West",winterswijk-west,NL,stoptreinstation,51.97453,6.70417
+523,WWW,8400700,"Wintersw W","Winterswijk West","Winterswijk West",winterswijk-west,NL,stoptreinstation,51.97453,6.70417
 503,WD,8400702,Woerden,Woerden,Woerden,woerden,NL,knooppuntStoptreinstation,52.084999084473,4.8936109542847
 505,WF,8400704,Wolfheze,Wolfheze,Wolfheze,wolfheze,NL,stoptreinstation,52.005554199219,5.7936110496521
 671,HWOB,8013017,Wolfsburg,"Wolfsburg Hbf","Wolfsburg Hbf",wolfsburg-hbf,D,sneltreinstation,52.429492,10.788195
@@ -568,7 +581,7 @@ id,code,uic,name_short,name_medium,name_long,slug,country,type,geo_lat,geo_lng
 538,ZV,8400735,Zevenaar,Zevenaar,Zevenaar,zevenaar,NL,knooppuntStoptreinstation,51.923053741455,6.0719442367554
 539,ZVB,8400737,Zevenbergn,Zevenbergen,Zevenbergen,zevenbergen,NL,stoptreinstation,51.64042,4.60904
 535,ZTM,8400741,Zoetermeer,Zoetermeer,Zoetermeer,zoetermeer,NL,knooppuntStoptreinstation,52.047500610352,4.4772224426269
-536,ZTMO,8400740,"Zoetermr O","Zoetermeer O.","Zoetermeer Oost",zoetermeer-oost,NL,stoptreinstation,52.046390533447,4.4927778244019
+536,ZTMO,8400740,"Zoetermr O","Zoetermeer Oost","Zoetermeer Oost",zoetermeer-oost,NL,stoptreinstation,52.046390533447,4.4927778244019
 527,ZB,8400742,Zuidbroek,Zuidbroek,Zuidbroek,zuidbroek,NL,knooppuntStoptreinstation,53.159612280006,6.8679141998291
 531,ZH,8400743,Zuidhorn,Zuidhorn,Zuidhorn,zuidhorn,NL,stoptreinstation,53.2486292,6.4062361
 677,ZUE,8503000,"Zürich HB","Zürich HB","Zürich HB",zurich-hb,CH,intercitystation,47.37819,8.5392
