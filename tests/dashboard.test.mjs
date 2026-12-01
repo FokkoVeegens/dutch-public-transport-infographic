@@ -464,10 +464,12 @@ test('train-on-account journeys behave like train journeys throughout the report
 
 test('cost options config is complete', () => {
   assert.ok(COST_CONFIG.peakHours.windows.length > 0);
+  assert.ok(COST_CONFIG.groups[COST_CONFIG.defaultGroup]);
   for (const o of COST_CONFIG.options) {
     assert.ok(o.id && o.name && o.nameNl && o.descriptionNl && o.url, o.id);
+    assert.ok(COST_CONFIG.groups[o.group], `${o.id} group`);
     for (const p of ['peak', 'offPeak', 'weekend']) assert.ok(o.discounts[p] >= 0 && o.discounts[p] <= 1, `${o.id} ${p}`);
-    for (const p of ['peak', 'offPeak', 'weekend']) assert.ok(o.firstClassFactors[p] > 0, `${o.id} 1st ${p}`);
+    for (const p of ['peak', 'offPeak', 'weekend']) assert.ok(o.firstClassFactors[p] >= 0, `${o.id} 1st ${p}`);
     if (o.type === 'route') assert.ok(o.monthlyFeeByFareUnits.table.length > 0);
     else assert.ok(o.monthlyFee > 0, o.id);
   }
@@ -485,12 +487,25 @@ test('cost comparison recommends only an option that saves money', () => {
 
   // 5 off-peak trips in one month: 40% off €109 minus the €6.65 fee beats €134 for Dal Vrij.
   const offPeak = Array.from({ length: 5 }, (_, i) => trip(`2025-01-${String(i + 10).padStart(2, '0')}`, 2, '10:00'));
-  const r = compareCostOptions(offPeak, COST_CONFIG);
+  const r = compareCostOptions(offPeak, COST_CONFIG, 'personal');
   assert.equal(r.recommendation.id, 'dal-voordeel');
   assert.ok(Math.abs(r.recommendation.saving - (109 * 0.4 - 6.65)) < 0.01);
+  assert.ok(r.options.every((o) => !o.id.startsWith('business-')));
+
+  // Business options are the default and compared excl. VAT: 40% off €100 minus the €5.83 fee.
+  const business = compareCostOptions(offPeak, COST_CONFIG);
+  assert.equal(business.group, 'business');
+  assert.equal(business.baseline, 100);
+  assert.equal(business.recommendation.id, 'business-dal');
+  assert.ok(Math.abs(business.recommendation.saving - (100 * 0.4 - 5.83)) < 1e-9);
+  assert.ok(business.options.every((o) => o.id.startsWith('business-')));
+  const trajectVrij = business.options.find((o) => o.id === 'business-traject-vrij');
+  assert.equal(trajectVrij.monthlyFee, 366.7);
+  assert.equal(trajectVrij.tripCost, 0);
 
   // Peak-only travel gets no discount from any affordable option.
   const peak = offPeak.map((t) => ({ ...t, checkIn: '08:00' }));
+  assert.equal(compareCostOptions(peak, COST_CONFIG, 'personal').recommendation, null);
   assert.equal(compareCostOptions(peak, COST_CONFIG).recommendation, null);
   assert.equal(compareCostOptions([{ ...peak[0], product: 'Bus, Tram en Metroreizen' }], COST_CONFIG), null);
 });
@@ -508,10 +523,14 @@ test('1st class trips are split out and priced as 1st class', () => {
   assert.equal(c.matched, 2);
   assert.equal(c.extraFare, (27 - 17) + (27 - 16));
 
-  const dal = compareCostOptions([trip(1, '12:00', 18)], COST_CONFIG).options.find((o) => o.id === 'dal-voordeel');
+  const dal = compareCostOptions([trip(1, '12:00', 18)], COST_CONFIG, 'personal').options.find((o) => o.id === 'dal-voordeel');
   assert.ok(Math.abs(dal.firstClassCost - 18 * 1.09 * (1.08 / 1.8)) < 1e-9);
-  const altijd = compareCostOptions([trip(1, '08:00', 18)], COST_CONFIG).options.find((o) => o.id === 'altijd-vrij');
+  const altijd = compareCostOptions([trip(1, '08:00', 18)], COST_CONFIG, 'personal').options.find((o) => o.id === 'altijd-vrij');
   assert.ok(Math.abs(altijd.firstClassCost - 18 * 1.09 * (0.64 / 1.8)) < 1e-9);
+  const business = compareCostOptions([trip(1, '08:00', 18), trip(1, '12:00', 18)], COST_CONFIG).options;
+  assert.equal(business.find((o) => o.id === 'business-trein-vrij-1st').firstClassCost, 0);
+  assert.equal(business.find((o) => o.id === 'business-traject-vrij-1st').firstClassCost, 0);
+  assert.ok(Math.abs(business.find((o) => o.id === 'business-dal').firstClassCost - 18 * (1 + 1.08 / 1.8)) < 1e-9);
 });
 
 test('trips without Vertrek/Bestemming use the description; charges are skipped', () => {
@@ -804,6 +823,15 @@ test('flag controls preserve the selected year and language preference when swit
   assert.match(node('data-info').textContent, /^2 reizen geladen/);
   assert.match(node('routes-body').innerHTML, /Trein/);
   assert.match(node('savings-summary').innerHTML, /Geen abonnement aanbevolen/);
+  assert.equal(node('savings-group-business').attributes['aria-pressed'], 'true');
+  assert.match(node('savings-note').innerHTML, /exclusief btw/);
+  node('savings-group-personal').dispatch('click');
+  assert.equal(node('savings-group-personal').attributes['aria-pressed'], 'true');
+  assert.equal(node('savings-group-business').attributes['aria-pressed'], 'false');
+  assert.match(node('savings-note').innerHTML, /inclusief 9% btw/);
+  assert.doesNotMatch(node('savings-body').innerHTML, /NS-Business Card/);
+  node('savings-group-business').dispatch('click');
+  assert.match(node('savings-body').innerHTML, /NS-Business Card met Dal/);
   assert.equal(storage.getItem('ptd.language.v1'), '"nl"');
 
   flags[0].dispatch('click');

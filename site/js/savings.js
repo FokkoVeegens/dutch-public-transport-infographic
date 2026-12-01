@@ -61,12 +61,13 @@ function tripPrice(t, option, config, onRoute) {
 }
 
 /**
- * Estimates what the train trips would have cost with each option, assuming the
- * fares in the export are full fares (no discount subscription was active).
- * Returns null when there are no paid train trips.
+ * Estimates what the train trips would have cost with each option of one group ('business' or
+ * 'personal', default config.defaultGroup), assuming the fares in the export are full fares
+ * excl. VAT (no discount subscription was active). Groups with pricesExclVat are compared
+ * excl. VAT, others incl. VAT. Returns null when there are no paid train trips.
  */
-export function compareCostOptions(trips, config) {
-  const vat = 1 + (config.vatRate ?? 0);
+export function compareCostOptions(trips, config, group = config.defaultGroup) {
+  const vat = config.groups?.[group]?.pricesExclVat ? 1 : 1 + (config.vatRate ?? 0);
   const train = trips
     .filter((t) => isTrainTrip(t) && t.fare > 0)
     .map((t) => ({ ...t, fullFare: t.fare * vat, period: travelPeriod(t, config.peakHours) }));
@@ -84,7 +85,7 @@ export function compareCostOptions(trips, config) {
   };
 
   const options = [];
-  for (const option of config.options) {
+  for (const option of config.options.filter((o) => !group || o.group === group)) {
     let fee = option.monthlyFee;
     let route = null;
     if (option.type === 'route') {
@@ -112,7 +113,7 @@ export function compareCostOptions(trips, config) {
   const threshold = (config.minimumYearlySaving ?? 0) * (months / 12);
   const best = options[0];
   return {
-    trips: train.length, months, baseline, periods, firstClass, options,
+    group, trips: train.length, months, baseline, periods, firstClass, options,
     recommendation: best && best.saving > 0 && best.saving >= threshold ? best : null,
   };
 }

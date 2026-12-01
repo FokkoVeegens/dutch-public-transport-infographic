@@ -45,7 +45,8 @@ browser.
   NS tariff-distance data; estimates for other trips use straight-line
   distances between stops found through OpenStreetMap's Nominatim service.
 - An optional comparison of NS train subscription costs with the fares in the
-  export.
+  export, for business (NS-Business Card) subscriptions by default, or for
+  personal (NS Flex) subscriptions.
 
 ## Privacy
 

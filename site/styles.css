@@ -202,6 +202,11 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .savings-badge { width: 2.8rem; height: 2.8rem; font-size: 1.3rem; }
 .savings-eyebrow { margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: .75rem; font-weight: 700; }
 .savings-head h2 { margin: 0; font-size: 1.35rem; color: var(--ns-blue); }
+.savings-groups { display: inline-flex; flex-wrap: wrap; margin-bottom: 1rem; }
+button.savings-group { background: #fff; color: var(--ns-blue); border-radius: 0; }
+button.savings-group:first-child { border-radius: 8px 0 0 8px; }
+button.savings-group:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+button.savings-group[aria-pressed="true"] { background: var(--ns-blue); color: #fff; font-weight: 600; }
 .savings-hero { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: stretch; }
 .savings-amount {
   display: flex;

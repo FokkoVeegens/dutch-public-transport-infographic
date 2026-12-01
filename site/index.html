@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Dutch public transport year</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=ignored-unknown-1">
+  <link rel="stylesheet" href="styles.css?v=business-offers-1">
   <script src="vendor/chart.umd.min.js" defer></script>
-  <script type="module" src="js/app.js?v=train-on-account-1"></script>
+  <script type="module" src="js/app.js?v=business-offers-2"></script>
 </head>
 <body>
   <header class="site-header">
@@ -179,6 +179,10 @@
             <p class="savings-eyebrow" data-i18n="savingsEyebrow">Money-saving check</p>
             <h2 id="savings-title" data-i18n="savingsTitle">Could a train subscription save you money?</h2>
           </div>
+        </div>
+        <div class="savings-groups" role="group" aria-label="Subscription type" data-i18n-aria-label="savingsGroups">
+          <button type="button" class="savings-group" id="savings-group-business" aria-pressed="true" data-i18n="businessOffers">Business (NS-Business Card)</button>
+          <button type="button" class="savings-group" id="savings-group-personal" aria-pressed="false" data-i18n="personalOffers">Personal (NS Flex)</button>
         </div>
         <div id="savings-summary" class="savings-summary"></div>
         <details class="savings-details" open>

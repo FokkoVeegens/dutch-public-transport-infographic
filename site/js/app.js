@@ -4,9 +4,9 @@ import {
   availableYears, filterYear, kpis, monthlyKmByMode, tripsByHour, weekdayHourMatrix,
   topRoutes, insights, classSummary, monthlyKmByClass,
 } from './analytics.js?v=train-on-account-1';
-import { compareCostOptions } from './savings.js?v=train-on-account-1';
+import { compareCostOptions } from './savings.js?v=business-offers-1';
 import { createShareImage } from './share.js?v=train-on-account-1';
-import { formatEuro, formatNumber, localeFor, modeLabel, translate, translatePage, weekdaysFor } from './i18n.js?v=ignored-unknown-1';
+import { formatEuro, formatNumber, localeFor, modeLabel, translate, translatePage, weekdaysFor } from './i18n.js?v=business-offers-2';
 
 const STORAGE = {
   trips: 'ptd.trips.v1',
@@ -16,6 +16,7 @@ const STORAGE = {
   geocache: 'ptd.geocache.v1',
 };
 const LANGUAGE_STORAGE = 'ptd.language.v1';
+const SAVINGS_GROUPS = ['business', 'personal'];
 
 const MODE_COLOURS = {
   Train: '#ffc917',
@@ -26,7 +27,7 @@ const MODE_COLOURS = {
 const FALLBACK_COLOURS = ['#e05a2b', '#2e9e6a', '#8e44ad', '#5d6475'];
 
 const $ = (id) => document.getElementById(id);
-const state = { trips: null, ignored: [], ignoredLocations: [], meta: null, geocache: {}, ref: null, costConfig: undefined, bannerClosed: false, year: null, charts: {}, abort: null, language: 'en' };
+const state = { trips: null, ignored: [], ignoredLocations: [], meta: null, geocache: {}, ref: null, costConfig: undefined, savingsGroup: null, savingsTrips: [], bannerClosed: false, year: null, charts: {}, abort: null, language: 'en' };
 const dynamicMessages = new Map();
 let renderVersion = 0;
 let summaryFile = null;
@@ -100,7 +101,7 @@ async function loadReference() {
 async function loadCostConfig() {
   if (state.costConfig !== undefined) return state.costConfig;
   try {
-    const r = await fetch('data/ns-cost-options.json?v=language-switch-1');
+    const r = await fetch('data/ns-cost-options.json?v=business-offers-1');
     state.costConfig = r.ok ? await r.json() : null;
   } catch {
     state.costConfig = null;
@@ -517,6 +518,10 @@ function renderInsights(trips) {
 }
 
 function renderSavings(trips, config) {
+  state.savingsTrips = trips;
+  const group = SAVINGS_GROUPS.includes(state.savingsGroup) ? state.savingsGroup : (config?.defaultGroup ?? 'business');
+  for (const g of SAVINGS_GROUPS) $(`savings-group-${g}`).setAttribute('aria-pressed', String(g === group));
+  const groupInfo = config?.groups?.[group] ?? {};
   const localizedConfig = config && state.language === 'nl' ? {
     ...config,
     options: config.options.map((option) => {
@@ -527,7 +532,7 @@ function renderSavings(trips, config) {
       return { ...option, name: option.nameNl, description: option.descriptionNl };
     }),
   } : config;
-  const result = localizedConfig ? compareCostOptions(trips, localizedConfig) : null;
+  const result = localizedConfig ? compareCostOptions(trips, localizedConfig, group) : null;
   $('savings-card').hidden = !result;
   $('savings-banner').hidden = !result || state.bannerClosed;
   if (!result) return;
@@ -561,7 +566,7 @@ function renderSavings(trips, config) {
         </div>
       </div>`;
   } else {
-    $('savings-banner-text').textContent = t('savingBannerNone');
+    $('savings-banner-text').textContent = group === 'business' ? t('savingBannerNoneBusiness') : t('savingBannerNone');
     $('savings-summary').innerHTML = `
       <p class="savings-verdict">${t('noSuggestion')}</p>
       <p>${t('noSuggestionPitch', { trips: trainTrips, period })}</p>
@@ -578,11 +583,19 @@ function renderSavings(trips, config) {
       <td class="num ${o.saving > 0 ? 'gain' : o.saving < 0 ? 'loss' : ''}">${o.baseline ? '–' : `${o.saving > 0 ? '−' : '+'}${euro(Math.abs(o.saving))}`}</td>
     </tr>`).join('');
 
-  const validFrom = config.pricesValidFrom ? new Date(config.pricesValidFrom).toLocaleDateString(localeFor(state.language), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const formatDate = (date) => new Date(date).toLocaleDateString(localeFor(state.language), { day: 'numeric', month: 'long', year: 'numeric' });
+  const validity = groupInfo.pricesValidFrom ? t('validFrom', { date: formatDate(groupInfo.pricesValidFrom) })
+    : groupInfo.pricesValidUntil ? t('validUntil', { date: formatDate(groupInfo.pricesValidUntil) }) : '';
   $('savings-note').innerHTML = t('savingsNote', {
-    validFrom: validFrom ? t('validFrom', { date: validFrom }) : '',
-    source: `<a href="${escapeHtml(config.source)}" target="_blank" rel="noopener">ns.nl</a>`,
+    validFrom: validity,
+    source: `<a href="${escapeHtml(groupInfo.source ?? 'https://www.ns.nl/')}" target="_blank" rel="noopener">ns.nl</a>`,
+    business: group === 'business',
   });
+}
+
+function setSavingsGroup(group) {
+  state.savingsGroup = group;
+  if (state.costConfig) renderSavings(state.savingsTrips, state.costConfig);
 }
 
 function renderClass(trips) {
@@ -677,6 +690,7 @@ function init() {
   $('estimate-button').addEventListener('click', () => runEstimate());
   $('estimate-cancel').addEventListener('click', () => state.abort?.abort());
   $('savings-banner-close').addEventListener('click', () => { state.bannerClosed = true; $('savings-banner').hidden = true; });
+  for (const group of SAVINGS_GROUPS) $(`savings-group-${group}`).addEventListener('click', () => setSavingsGroup(group));
 
   state.ignored = readJson(STORAGE.ignored, []);
   if (!Array.isArray(state.ignored)) {

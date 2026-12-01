@@ -20,6 +20,16 @@ languages up to date when changing the interface or subscription options.
 Version query strings on module imports and the cost configuration prevent
 stale cached assets; update matching references when changing those files.
 
+## Subscription comparison
+
+`site/data/ns-cost-options.json` lists NS subscriptions in two groups. The
+money-saving check and banner default to `business` (NS-Business Card
+subscriptions); users can switch to `personal` (NS Flex). Business options are
+compared excl. VAT, matching the Mijn NS Zakelijk export and the
+[NS business price list](https://www.ns.nl/zakelijk/producten/ns-business-card/tarieven);
+personal options are compared incl. VAT. Traject op Maat, NS-Business
+Collectief and Intercity direct Altijd Toeslagvrij are not modelled.
+
 ## Spreadsheet parser
 
 XLS and XLSX files are read locally using a vendored TabularJS bundle; CSV files

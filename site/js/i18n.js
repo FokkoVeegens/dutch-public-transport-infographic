@@ -101,6 +101,9 @@ const MESSAGES = {
     km: 'Km',
     savingsEyebrow: 'Money-saving check',
     savingsTitle: 'Could a train subscription save you money?',
+    savingsGroups: 'Subscription type',
+    businessOffers: 'Business (NS-Business Card)',
+    personalOffers: 'Personal (NS Flex)',
     compareOptions: 'Compare all NS options',
     option: 'Option',
     perMonth: 'Per month',
@@ -167,6 +170,7 @@ const MESSAGES = {
     savingRoute: ({ a, b }) => ` for ${a} ↔ ${b}`,
     savingBanner: ({ saving, name }) => `You could save about <strong>${saving} per year</strong> with ${name}.`,
     savingBannerNone: 'We checked the NS subscriptions against your trips: paying the full fare is cheapest for you.',
+    savingBannerNoneBusiness: 'We checked the NS business subscriptions against your trips: paying the full fare is cheapest for you.',
     savingAmount: 'Estimated saving',
     perYear: 'per year',
     suggestion: ({ link, route }) => `Suggestion: ${link}${route}`,
@@ -179,8 +183,11 @@ const MESSAGES = {
     best: 'Best',
     fareUnits: ({ count }) => `${formatNumber('en', count)} fare unit${count === 1 ? '' : 's'}`,
     validFrom: ({ date }) => ` valid from ${date}`,
-    savingsNote: ({ validFrom, source }) => `Estimate based on the train fares in your export, assuming they are full fares, and on NS prices${validFrom} (${source}). Subscription fees are counted for every month of the period. `
-      + 'The subscriptions are 2nd class; 1st class trips use the NS 1st class prices for each subscription. '
+    validUntil: ({ date }) => ` valid until ${date}`,
+    savingsNote: ({ validFrom, source, business }) => `Estimate based on the train fares in your export, assuming they are full fares, and on NS prices${validFrom} (${source}). Subscription fees are counted for every month of the period. `
+      + (business
+        ? 'Amounts are excl. VAT, like on an NS-Business Card invoice. Subscriptions are 2nd class unless named 1st class; other 1st class trips use the NS 1st class prices for each subscription. Traject op Maat, NS-Business Collectief and Intercity direct Altijd Toeslagvrij are not included. '
+        : 'Amounts include 9% VAT. The subscriptions are 2nd class; 1st class trips use the NS 1st class prices for each subscription. ')
       + 'Public holidays, companion discounts and other carriers are not taken into account. '
       + 'If your employer pays for your travel or provides a business card, check with them before changing anything.',
     secondClass: '2nd class',
@@ -269,6 +276,9 @@ const MESSAGES = {
     km: 'Km',
     savingsEyebrow: 'Besparingscheck',
     savingsTitle: 'Kun je besparen met een treinabonnement?',
+    savingsGroups: 'Soort abonnement',
+    businessOffers: 'Zakelijk (NS-Business Card)',
+    personalOffers: 'Persoonlijk (NS Flex)',
     compareOptions: 'Vergelijk alle NS-opties',
     option: 'Optie',
     perMonth: 'Per maand',
@@ -335,6 +345,7 @@ const MESSAGES = {
     savingRoute: ({ a, b }) => ` voor ${a} ↔ ${b}`,
     savingBanner: ({ saving, name }) => `Je kunt ongeveer <strong>${saving} per jaar</strong> besparen met ${name}.`,
     savingBannerNone: 'We hebben de NS-abonnementen met je reizen vergeleken: vol tarief betalen is voor jou het voordeligst.',
+    savingBannerNoneBusiness: 'We hebben de zakelijke NS-abonnementen met je reizen vergeleken: vol tarief betalen is voor jou het voordeligst.',
     savingAmount: 'Geschatte besparing',
     perYear: 'per jaar',
     suggestion: ({ link, route }) => `Suggestie: ${link}${route}`,
@@ -347,8 +358,11 @@ const MESSAGES = {
     best: 'Beste',
     fareUnits: ({ count }) => `${formatNumber('nl', count)} ${count === 1 ? 'tariefeenheid' : 'tariefeenheden'}`,
     validFrom: ({ date }) => ` geldig vanaf ${date}`,
-    savingsNote: ({ validFrom, source }) => `Schatting op basis van de treinprijzen in je export, ervan uitgaande dat dit het volle tarief is, en van NS-prijzen${validFrom} (${source}). Voor elke maand in de periode zijn abonnementskosten meegerekend. `
-      + 'De abonnementen zijn voor de 2e klas; voor reizen in de 1e klas zijn de NS-prijzen voor de 1e klas per abonnement gebruikt. '
+    validUntil: ({ date }) => ` geldig tot ${date}`,
+    savingsNote: ({ validFrom, source, business }) => `Schatting op basis van de treinprijzen in je export, ervan uitgaande dat dit het volle tarief is, en van NS-prijzen${validFrom} (${source}). Voor elke maand in de periode zijn abonnementskosten meegerekend. `
+      + (business
+        ? 'Bedragen zijn exclusief btw, zoals op een factuur van de NS-Business Card. Abonnementen zijn voor de 2e klas, tenzij 1e klas in de naam staat; voor andere reizen in de 1e klas zijn de NS-prijzen voor de 1e klas per abonnement gebruikt. Traject op Maat, NS-Business Collectief en Intercity direct Altijd Toeslagvrij zijn niet meegenomen. '
+        : 'Bedragen zijn inclusief 9% btw. De abonnementen zijn voor de 2e klas; voor reizen in de 1e klas zijn de NS-prijzen voor de 1e klas per abonnement gebruikt. ')
       + 'Feestdagen, samenreiskorting en andere vervoerders zijn niet meegerekend. '
       + 'Betaalt je werkgever je reizen of krijg je een zakelijke kaart, overleg dan met je werkgever voordat je iets verandert.',
     secondClass: '2e klas',
