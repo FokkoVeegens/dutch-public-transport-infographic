@@ -1,31 +1,63 @@
 # Dutch public transport infographic
 
-This project explores a privacy-conscious way to turn Dutch public transport
-journey history into a clear visual summary. The idea is to let people see how
-far they travel over time, including a monthly breakdown and comparisons across
-transport types.
+A browser-based dashboard for exploring your Dutch public transport trips from
+an NS travel-history export. It shows yearly trip and distance summaries,
+charts, route and travel-time insights, and an optional comparison of NS train
+subscriptions. Your journey file is processed in your browser and is not
+uploaded to this site.
 
-## The idea
+[Try it out](https://fokkoveegens.github.io/dutch-public-transport-infographic/).
 
-A future browser-based version could let a user select their own journey export,
-match train journeys to Dutch station and tariff-distance data, and visualize
-the results in charts. Other journey types could be estimated from their
-starting and ending locations where suitable data is available.
+![Screenshot](docs/img/screenshot.png)
 
-The goal is to make the analysis approachable without requiring users to run a
-notebook or send their journey history to a service.
+## Using the dashboard
+
+1. Download your travel history from Mijn NS (an `.xls`
+   file). The dashboard includes steps for finding the export.
+2. Drop the file onto the page or choose it from your device.
+3. Select a year, or choose **All years**, to update the dashboard.
+4. If some distances are missing, optionally estimate them using OpenStreetMap.
+5. Choose **Download summary image** to preview a shareable image. From the
+   preview, download the PNG or share it directly if your browser supports
+   sharing image files.
+
+The summary image contains the selected year or years, total distance, trip
+count, and the dashboard link. It does not include names, routes, or individual
+trip details. Use **Load another file** to replace the current export, or
+**Remove my data** to clear saved journey data and place lookups from this
+browser.
+
+## What the dashboard shows
+
+- Trips, total and average distance for the selected period.
+- Monthly kilometres by transport type, and train distance by travel class.
+- Check-in hours, weekday and hour patterns, trip insights, and most-travelled
+  routes.
+- An optional estimate for trips without a known distance. Train distances use
+  NS tariff-distance data; estimates for other trips use straight-line
+  distances between stops found through OpenStreetMap's Nominatim service.
+- An optional comparison of NS train subscription costs with the fares in the
+  export.
 
 ## Privacy
 
-Journey history can reveal sensitive personal information. The intended design
-is to process a selected export locally in the user's browser and not upload or
-publish it. Personal exports and analysis outputs should not be committed to
-this repository.
+Trip data is parsed and analysed locally in your browser. The dashboard saves
+the trip details needed for its views in browser local storage so the data is
+available when you return. Names and card numbers are not stored. Removing your
+data clears the saved trips and geocoding cache from that browser.
+
+If you choose to estimate missing distances, stop names are sent to Nominatim
+for lookup; journey dates, times, fares, and card details are not sent. Sharing
+the summary image with another app sends that image through the app you choose.
+Do not commit personal journey exports or analysis outputs to this repository.
+
+This site is not affiliated with NS. Distances, estimates, and cost comparisons
+may be incomplete or inaccurate; see the disclaimer on the dashboard.
 
 ## Technical details
 
-See [docs/technical-details.md](docs/technical-details.md) for running the
-project locally and for reference data update details.
+See [docs/technical-details.md](docs/technical-details.md) for local setup,
+tests, and reference data update instructions.
 
 ## License
 

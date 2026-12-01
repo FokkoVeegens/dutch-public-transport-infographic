@@ -5,6 +5,7 @@ import {
   topRoutes, insights, classSummary, monthlyKmByClass, WEEKDAYS,
 } from './analytics.js';
 import { compareCostOptions } from './savings.js';
+import { createShareImage } from './share.js';
 
 const STORAGE = {
   trips: 'ptd.trips.v1',
@@ -22,6 +23,8 @@ const FALLBACK_COLOURS = ['#e05a2b', '#2e9e6a', '#8e44ad', '#5d6475'];
 
 const $ = (id) => document.getElementById(id);
 const state = { trips: null, meta: null, geocache: {}, ref: null, costConfig: undefined, bannerClosed: false, year: null, charts: {}, abort: null };
+let summaryFile = null;
+let summaryUrl = null;
 
 const tripCount = (n) => `${n} trip${n === 1 ? '' : 's'}`;
 const km = (n, digits = 0) => n.toLocaleString('en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -161,6 +164,52 @@ function renderKpis(trips) {
   $('kpi-total-sub').textContent = notes.join(' · ');
   $('kpi-avg').textContent = k.avgKm == null ? '–' : `${km(k.avgKm, 1)} km`;
   $('kpi-avg-sub').textContent = k.unknownTrips > 0 ? `based on ${k.measuredTrips} of ${k.trips} trips` : 'per trip';
+}
+
+function showSummary() {
+  showError('');
+  try {
+    const trips = enrichTrips(state.trips, state.ref, state.geocache);
+    summaryFile = createShareImage(trips, state.year);
+    summaryUrl = URL.createObjectURL(summaryFile);
+    $('summary-image').src = summaryUrl;
+    $('summary-download').href = summaryUrl;
+    $('summary-download').download = summaryFile.name;
+    $('summary-share').hidden = !(navigator.share && navigator.canShare?.({ files: [summaryFile] }));
+    $('summary-error').hidden = true;
+    $('summary-dialog').showModal();
+  } catch (err) {
+    if (summaryUrl) URL.revokeObjectURL(summaryUrl);
+    summaryFile = null;
+    summaryUrl = null;
+    console.error(err);
+    showError(`Could not create your summary image: ${err.message}`);
+  }
+}
+
+async function shareSummary() {
+  const button = $('summary-share');
+  button.disabled = true;
+  $('summary-error').hidden = true;
+  try {
+    await navigator.share({ files: [summaryFile] });
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      console.error(err);
+      $('summary-error').textContent = `Could not share your summary image: ${err.message}`;
+      $('summary-error').hidden = false;
+    }
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function closeSummary() {
+  $('summary-image').removeAttribute('src');
+  $('summary-download').removeAttribute('href');
+  if (summaryUrl) URL.revokeObjectURL(summaryUrl);
+  summaryFile = null;
+  summaryUrl = null;
 }
 
 function renderEstimatePanel(enriched, ref) {
@@ -424,6 +473,13 @@ function setupUpload() {
 function init() {
   setupUpload();
   $('clear-button').addEventListener('click', clearData);
+  $('share-button').addEventListener('click', showSummary);
+  $('summary-share').addEventListener('click', shareSummary);
+  $('summary-dialog').addEventListener('close', closeSummary);
+  $('summary-image').addEventListener('error', () => {
+    $('summary-error').textContent = 'Could not display your summary image.';
+    $('summary-error').hidden = false;
+  });
   $('year-select').addEventListener('change', (e) => { state.year = e.target.value; render(); });
   $('estimate-button').addEventListener('click', runEstimate);
   $('estimate-cancel').addEventListener('click', () => state.abort?.abort());

@@ -7,11 +7,16 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script src="vendor/chart.umd.min.js" defer></script>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=summary-preview-1"></script>
 </head>
 <body>
   <header class="site-header">
-    <h1>My Dutch public transport year</h1>
+    <div class="header-heading">
+      <h1>My Dutch public transport year</h1>
+      <a class="github-link" href="https://github.com/FokkoVeegens/dutch-public-transport-infographic" target="_blank" rel="noopener noreferrer" aria-label="View this project on GitHub">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297C5.37.297 0 5.67 0 12.297c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.043-1.61-4.043-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.73.083-.73 1.205.084 1.838 1.237 1.838 1.237 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.762-1.605-2.665-.3-5.467-1.334-5.467-5.93 0-1.31.467-2.38 1.236-3.22-.123-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23a11.52 11.52 0 0 1 3.003-.404c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.242 2.873.12 3.176.77.84 1.235 1.91 1.235 3.22 0 4.61-2.807 5.625-5.479 5.922.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.696.825.578C20.565 22.092 24 17.594 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      </a>
+    </div>
     <p class="tagline">Turn your NS journey history into an overview. Your file is processed in this browser and never uploaded to any server or service. This page is not related to NS in any way.</p>
   </header>
 
@@ -59,11 +64,23 @@
         </label>
         <span id="data-info" class="muted"></span>
         <span class="spacer"></span>
+        <button type="button" id="share-button">Download summary image</button>
         <label class="button secondary">Load another file
           <input type="file" id="replace-input" accept=".xls,.xlsx,.csv" hidden>
         </label>
         <button type="button" id="clear-button" class="secondary danger">Remove my data</button>
       </div>
+
+      <dialog id="summary-dialog" class="summary-dialog" aria-labelledby="summary-title">
+        <h2 id="summary-title">Your summary image</h2>
+        <img id="summary-image" alt="Summary of the selected period, total distance and number of trips">
+        <p id="summary-error" class="error" role="alert" hidden></p>
+        <div class="summary-actions">
+          <a id="summary-download" class="button" download>Download image</a>
+          <button type="button" id="summary-share" class="secondary" hidden>Share image</button>
+          <form method="dialog"><button type="submit" class="secondary">Close</button></form>
+        </div>
+      </dialog>
 
       <div class="kpis">
         <div class="card kpi"><span class="kpi-label">Trips</span><span class="kpi-value" id="kpi-trips"></span><span class="kpi-sub" id="kpi-trips-sub"></span></div>

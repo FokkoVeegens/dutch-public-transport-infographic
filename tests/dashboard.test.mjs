@@ -4,6 +4,7 @@ import { parseCsv, parseDate, parseAmount, parseTravelClass, rowsToTrips, locati
 import { buildReference, tariffDistance, enrichTrips, namesNeedingGeocode, geocodeNames, LookupError } from '../site/js/distances.js';
 import { kpis, monthlyKmByMode, topRoutes, tripsByHour, isPeak, classSummary } from '../site/js/analytics.js';
 import { compareCostOptions, travelPeriod, routeFee } from '../site/js/savings.js';
+import { createShareImage } from '../site/js/share.js';
 import { readFileSync } from 'node:fs';
 
 const HEADER = ['Dag', 'Datum', 'Product', 'klasse', 'Check in', 'Vertrek', 'Check uit', 'Bestemming', 'From', 'To', 'Prijs (excl. btw)'];
@@ -17,6 +18,52 @@ const STATIONS = [
 ].join('\n');
 const TARIFFS = ['Station,GVC,LAA,HT', 'GVC,XXX,2,93', 'LAA,2,XXX,91', 'HT,93,91,XXX'].join('\r\n');
 const ref = buildReference(STATIONS, TARIFFS);
+
+function replaceGlobal(t, name, value) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, name);
+  Object.defineProperty(globalThis, name, { configurable: true, value });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, name, original);
+    else delete globalThis[name];
+  });
+}
+
+test('share image uses the selected year and includes totals, caveats and site URL only', async (t) => {
+  const text = [];
+  const canvas = {
+    getContext: () => ({ fillRect() {}, fillText: (value) => text.push(value) }),
+    toDataURL: (type) => { assert.equal(type, 'image/png'); return 'data:image/png;base64,AQID'; },
+  };
+  replaceGlobal(t, 'document', { createElement: () => canvas });
+  const trips = [
+    { date: '2025-01-01', distanceKm: 100, distanceSource: 'tariff', from: 'Private station' },
+    { date: '2025-02-01', distanceKm: 12.6, distanceSource: 'estimate' },
+    { date: '2025-03-01', distanceKm: null },
+    { date: '2024-01-01', distanceKm: 900 },
+  ];
+  const file = createShareImage(trips, '2025');
+  assert.equal(file.name, 'my-public-transport-2025.png');
+  assert.equal(file.type, 'image/png');
+  assert.equal(canvas.width, 1200);
+  assert.equal(canvas.height, 630);
+  assert.deepEqual([...new Uint8Array(await file.arrayBuffer())], [1, 2, 3]);
+  assert.deepEqual(text, [
+    'My Dutch public transport year', '2025', '113 km', '3', 'Total distance', 'Trips',
+    '1 trip without distance',
+    'https://fokkoveegens.github.io/dutch-public-transport-infographic/',
+  ]);
+  assert.ok(!text.some((line) => line.toLowerCase().includes('straight line')));
+  text.length = 0;
+  assert.equal(createShareImage(trips, 'all').name, 'my-public-transport-all-years.png');
+  assert.ok(text.includes('All years (2024, 2025)'));
+  assert.ok(text.includes('1,013 km'));
+  assert.ok(text.includes('4'));
+});
+
+test('share image reports an unavailable canvas', (t) => {
+  replaceGlobal(t, 'document', { createElement: () => ({ getContext: () => null }) });
+  assert.throws(() => createShareImage([], '2025'), /could not create/);
+});
 
 test('parses NS export values', () => {
   assert.equal(parseDate('11-12-25'), '2025-12-11');
