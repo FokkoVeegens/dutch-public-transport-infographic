@@ -11,6 +11,15 @@ npm test             # runs the unit tests (Node.js 20+)
 npm run update-data  # downloads newer station/tariff-distance files, if any (Node.js 22+)
 ```
 
+## Languages
+
+The dashboard defaults to English and remembers the selected language in local
+storage. Interface translations are in `site/js/i18n.js`; Dutch subscription
+names and descriptions are in `site/data/ns-cost-options.json`. Keep both
+languages up to date when changing the interface or subscription options.
+Version query strings on module imports and the cost configuration prevent
+stale cached assets; update matching references when changing those files.
+
 ## Spreadsheet parser
 
 XLS and XLSX files are read locally using a vendored TabularJS bundle; CSV files

@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, parseDate, parseAmount, parseTravelClass, readJourneyFile, rowsToTrips, locationsFromDescription } from '../site/js/parse.js';
+import { JourneyFileError, parseCsv, parseDate, parseAmount, parseTravelClass, readJourneyFile, rowsToTrips, locationsFromDescription } from '../site/js/parse.js';
 import { buildReference, tariffDistance, enrichTrips, namesNeedingGeocode, geocodeNames, LookupError } from '../site/js/distances.js';
-import { kpis, monthlyKmByMode, topRoutes, tripsByHour, isPeak, classSummary } from '../site/js/analytics.js';
+import { kpis, monthlyKmByMode, monthlyKmByClass, topRoutes, tripsByHour, isPeak, classSummary, insights } from '../site/js/analytics.js';
 import { compareCostOptions, travelPeriod, routeFee } from '../site/js/savings.js';
 import { createShareImage } from '../site/js/share.js';
+import { translate, translatePage } from '../site/js/i18n.js';
 import { readFileSync } from 'node:fs';
 
 const HEADER = ['Dag', 'Datum', 'Product', 'klasse', 'Check in', 'Vertrek', 'Check uit', 'Bestemming', 'From', 'To', 'Prijs (excl. btw)'];
@@ -58,11 +59,91 @@ test('share image uses the selected year and includes totals, caveats and site U
   assert.ok(text.includes('All years (2024, 2025)'));
   assert.ok(text.includes('1,013 km'));
   assert.ok(text.includes('4'));
+
+  text.length = 0;
+  assert.equal(createShareImage(trips, 'all', 'nl').name, 'my-public-transport-all-years.png');
+  assert.deepEqual(text, [
+    'Mijn Nederlandse OV-jaar', 'Alle jaren (2024, 2025)', '1.013 km', '4', 'Totale afstand', 'Reizen',
+    '1 reis zonder afstand',
+    'https://fokkoveegens.github.io/dutch-public-transport-infographic/',
+  ]);
 });
 
 test('share image reports an unavailable canvas', (t) => {
   replaceGlobal(t, 'document', { createElement: () => ({ getContext: () => null }) });
   assert.throws(() => createShareImage([], '2025'), /could not create/);
+  assert.throws(() => createShareImage([], '2025', 'nl'), /kon de afbeelding/);
+});
+
+test('static page translations switch text, markup and accessible names in both directions', () => {
+  const elements = {
+    '[data-i18n]': [{ dataset: { i18n: 'title' } }],
+    '[data-i18n-html]': [{ dataset: { i18nHtml: 'guide3' } }],
+    '[data-i18n-aria-label]': [{ dataset: { i18nAriaLabel: 'githubLabel' }, setAttribute(name, value) { this[name] = value; } }],
+    '[data-i18n-alt]': [{ dataset: { i18nAlt: 'summaryAlt' }, setAttribute(name, value) { this[name] = value; } }],
+  };
+  const doc = { documentElement: {}, querySelectorAll: (selector) => elements[selector] };
+  translatePage('nl', doc);
+  assert.equal(doc.documentElement.lang, 'nl');
+  assert.equal(doc.title, 'Mijn Nederlandse OV-jaar');
+  assert.equal(elements['[data-i18n]'][0].textContent, 'Mijn Nederlandse OV-jaar');
+  assert.match(elements['[data-i18n-html]'][0].innerHTML, /<strong>Kaarthouder<\/strong>/);
+  assert.equal(elements['[data-i18n-aria-label]'][0]['aria-label'], 'Bekijk dit project op GitHub');
+  assert.match(elements['[data-i18n-alt]'][0].alt, /^Overzicht/);
+  translatePage('en', doc);
+  assert.equal(doc.documentElement.lang, 'en');
+  assert.match(elements['[data-i18n-html]'][0].innerHTML, /<strong>Cardholder<\/strong>/);
+  assert.equal(elements['[data-i18n-aria-label]'][0]['aria-label'], 'View this project on GitHub');
+
+  const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+  for (const [, key] of html.matchAll(/data-i18n(?:-html|-aria-label|-alt)?="([^"]+)"/g)) {
+    assert.equal(typeof translate('en', key), 'string', key);
+    assert.equal(typeof translate('nl', key), 'string', key);
+  }
+});
+
+test('all dynamic interface messages exist in both languages', () => {
+  const values = {
+    count: 1, measured: 1, total: 1, unknown: 1, stops: 1, done: 1, wait: 1, peak: 1, matched: 1, share: 1,
+    fileName: 'test.csv', imported: '', distance: '1', detail: 'error', status: 500, weekday: 'Monday', hour: '08',
+    a: 'A', b: 'B', saving: '€1', name: 'option', link: 'link', route: '', description: 'description',
+    trips: '1 trip', period: '1 month', baseline: '€1', fees: '€1', firstClass: '', validFrom: '',
+    source: 'source', speed: '1', amount: '1', years: '2025',
+  };
+  const keys = new Set(['noWorksheet', 'invalidHeaders', 'noJourneys', 'unsavedFormula',
+    'modeTrain', 'modeBus', 'firstClass', 'secondClass']);
+  for (const file of ['app.js', 'analytics.js', 'share.js']) {
+    const source = readFileSync(new URL(`../site/js/${file}`, import.meta.url), 'utf8');
+    for (const [, key] of source.matchAll(/\bt\('([^']+)'/g)) keys.add(key);
+  }
+  for (const key of keys) {
+    for (const language of ['en', 'nl']) {
+      assert.equal(typeof translate(language, key, values), 'string', `${language}: ${key}`);
+    }
+  }
+});
+
+test('charts and insights use Dutch labels and number formatting without changing aggregations', () => {
+  const trips = [{
+    date: '2025-03-03', weekday: 0, mode: 'Train', product: 'Treinreizen', travelClass: 1,
+    from: 'A', to: 'B', checkIn: '08:00', durationMin: 60, distanceKm: 1234.5, fare: 20.55,
+  }];
+  const en = monthlyKmByMode(trips, '2025');
+  const nl = monthlyKmByMode(trips, '2025', 'nl');
+  assert.equal(en.labels[2], 'Mar');
+  assert.equal(nl.labels[2], 'mrt');
+  assert.deepEqual(nl.series, en.series);
+  assert.equal(monthlyKmByMode(trips, 'all', 'nl').labels[0], 'mrt 25');
+  assert.equal(monthlyKmByClass(trips, '2025', 'nl').labels[2], 'mrt');
+
+  const cards = insights(trips, 'nl');
+  assert.deepEqual(cards.find((card) => card.title === 'Favoriete dag'), {
+    title: 'Favoriete dag', value: 'maandag', detail: '1 van 1 reizen',
+  });
+  assert.equal(cards.find((card) => card.title === 'Drukste maand').value, 'mrt 2025');
+  assert.equal(cards.find((card) => card.title === 'Langste reis').value, '1.234,5 km');
+  assert.equal(cards.find((card) => card.title === 'Reistijd').value, '1,0 uur');
+  assert.match(cards.find((card) => card.title === 'Reistijd').detail, /1 reis.*gem\./);
 });
 
 test('parses NS export values', () => {
@@ -108,7 +189,8 @@ test('rejects unreadable workbooks and formulas without saved results', async ()
   for (const name of ['ns-synthetic-uncached.xls', 'ns-synthetic-invalid-number.xls',
     'ns-synthetic-uncached.xlsx', 'ns-synthetic-uncached-empty.xlsx']) {
     const bytes = readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
-    await assert.rejects(readJourneyFile(new File([bytes], name)), /formula has no saved result/i);
+    await assert.rejects(readJourneyFile(new File([bytes], name)),
+      (err) => err instanceof JourneyFileError && err.code === 'unsavedFormula' && /formula has no saved result/i.test(err.message));
   }
 });
 
@@ -122,7 +204,8 @@ test('rowsToTrips normalises rows and rejects other files', () => {
   assert.equal(trips[0].checkIn, null);
   assert.equal(trips[1].durationMin, 45);
   assert.equal(trips[1].weekday, 3);
-  assert.throws(() => rowsToTrips([['foo', 'bar'], [1, 2]]), /Datum/);
+  assert.throws(() => rowsToTrips([['foo', 'bar'], [1, 2]]),
+    (err) => err instanceof JourneyFileError && err.code === 'invalidHeaders' && /Datum/.test(err.message));
 });
 
 test('tariff distances resolve aliases and same-station trips', () => {
@@ -179,7 +262,7 @@ const COST_CONFIG = JSON.parse(readFileSync(new URL('../site/data/ns-cost-option
 test('cost options config is complete', () => {
   assert.ok(COST_CONFIG.peakHours.windows.length > 0);
   for (const o of COST_CONFIG.options) {
-    assert.ok(o.id && o.name && o.url, o.id);
+    assert.ok(o.id && o.name && o.nameNl && o.descriptionNl && o.url, o.id);
     for (const p of ['peak', 'offPeak', 'weekend']) assert.ok(o.discounts[p] >= 0 && o.discounts[p] <= 1, `${o.id} ${p}`);
     for (const p of ['peak', 'offPeak', 'weekend']) assert.ok(o.firstClassFactors[p] > 0, `${o.id} 1st ${p}`);
     if (o.type === 'route') assert.ok(o.monthlyFeeByFareUnits.table.length > 0);
@@ -266,4 +349,117 @@ test('lookups retry on rate limits and keep progress when they give up', async (
     geocodeNames(['A'], {}, { fetchFn: async () => { throw new TypeError('Failed to fetch'); }, delayMs: 0 }),
     (err) => err instanceof LookupError && err.kind === 'network',
   );
+  await assert.rejects(
+    geocodeNames(['A'], {}, { fetchFn: async () => ({ ok: false, status: 500 }), delayMs: 0 }),
+    (err) => err instanceof LookupError && err.kind === 'http' && err.status === 500,
+  );
+});
+
+test('flag controls preserve the selected year and language preference when switching and clearing data', async (t) => {
+  class Element {
+    constructor(dataset = {}) {
+      this.dataset = dataset;
+      this.listeners = {};
+      this.attributes = {};
+      this.classList = { add() {}, remove() {}, toggle() {} };
+    }
+    addEventListener(type, listener) { this.listeners[type] = listener; }
+    setAttribute(name, value) { this.attributes[name] = value; }
+    dispatch(type) { this.listeners[type]({ target: this }); }
+  }
+  const nodes = new Map();
+  const node = (id) => {
+    if (!nodes.has(id)) nodes.set(id, new Element());
+    return nodes.get(id);
+  };
+  const flags = [new Element({ language: 'en' }), new Element({ language: 'nl' })];
+  const heading = new Element({ i18n: 'title' });
+  const doc = {
+    documentElement: {},
+    getElementById: node,
+    querySelectorAll: (selector) => {
+      if (selector === '[data-language]') return flags;
+      if (selector === '[data-i18n]') return [heading];
+      return [];
+    },
+  };
+  const trip = {
+    weekday: 0, mode: 'Train', product: 'Treinreizen', travelClass: 2,
+    from: 'Den Haag Centraal', to: "'s-Hertogenbosch", checkIn: '08:00',
+    checkOut: '09:00', durationMin: 60, fare: 20,
+  };
+  const values = new Map([
+    ['ptd.trips.v1', JSON.stringify([{ ...trip, date: '2024-01-01' }, { ...trip, date: '2025-01-01', weekday: 2 }])],
+    ['ptd.meta.v1', JSON.stringify({ fileName: 'synthetic.csv', importedAt: '2025-01-02T12:00:00Z' })],
+    ['ptd.geocache.v1', '{}'],
+  ]);
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  };
+  replaceGlobal(t, 'document', doc);
+  replaceGlobal(t, 'localStorage', storage);
+  replaceGlobal(t, 'confirm', () => true);
+  replaceGlobal(t, 'getComputedStyle', () => ({ fontFamily: 'sans-serif' }));
+  replaceGlobal(t, 'Chart', class {
+    static defaults = { font: {} };
+    destroy() {}
+  });
+  const pendingConfigs = [];
+  replaceGlobal(t, 'fetch', async (url) => {
+    if (url.startsWith('data/ns-cost-options.json')) await new Promise((resolve) => pendingConfigs.push(resolve));
+    return {
+      ok: true,
+      text: async () => url.includes('stations-') ? STATIONS : TARIFFS,
+      json: async () => COST_CONFIG,
+    };
+  });
+  const settled = () => new Promise((resolve) => setImmediate(resolve));
+
+  await import('../site/js/app.js?language-test');
+  await settled();
+  assert.equal(doc.documentElement.lang, 'en');
+  assert.equal(flags[0].attributes['aria-pressed'], 'true');
+  node('year-select').value = 'all';
+  node('year-select').dispatch('change');
+  await settled();
+  assert.equal(node('kpi-trips').textContent, '2');
+
+  flags[1].dispatch('click');
+  await settled();
+  assert.equal(pendingConfigs.length, 3);
+  pendingConfigs[2]();
+  await settled();
+  pendingConfigs[0]();
+  await settled();
+  assert.match(node('savings-summary').innerHTML, /2 treinreizen over 13 maanden/);
+  pendingConfigs[1]();
+  await settled();
+  assert.equal(doc.documentElement.lang, 'nl');
+  assert.equal(heading.textContent, 'Mijn Nederlandse OV-jaar');
+  assert.equal(flags[1].attributes['aria-pressed'], 'true');
+  assert.equal(node('year-select').value, 'all');
+  assert.equal(node('kpi-trips').textContent, '2');
+  assert.match(node('data-info').textContent, /^2 reizen geladen/);
+  assert.match(node('routes-body').innerHTML, /Trein/);
+  assert.match(node('savings-summary').innerHTML, /Geen abonnement aanbevolen/);
+  assert.equal(storage.getItem('ptd.language.v1'), '"nl"');
+
+  flags[0].dispatch('click');
+  await settled();
+  assert.equal(doc.documentElement.lang, 'en');
+  assert.equal(node('year-select').value, 'all');
+  assert.match(node('data-info').textContent, /^2 trips loaded/);
+  flags[1].dispatch('click');
+  await settled();
+  node('clear-button').dispatch('click');
+  assert.equal(storage.getItem('ptd.trips.v1'), null);
+  assert.equal(storage.getItem('ptd.geocache.v1'), null);
+  assert.equal(storage.getItem('ptd.language.v1'), '"nl"');
+  await import('../site/js/app.js?language-reload-test');
+  await settled();
+  assert.equal(doc.documentElement.lang, 'nl');
+  assert.equal(flags[1].attributes['aria-pressed'], 'true');
+  assert.equal(node('empty-state').hidden, false);
 });

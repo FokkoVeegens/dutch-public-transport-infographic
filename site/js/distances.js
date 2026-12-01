@@ -1,5 +1,5 @@
 // Distance enrichment: NS tariff distances for train trips, straight-line estimates otherwise.
-import { parseCsv } from './parse.js';
+import { parseCsv } from './parse.js?v=language-switch-1';
 
 // Export names that differ from every name variant in the stations dataset.
 const STATION_NAME_ALIASES = {
@@ -137,10 +137,11 @@ const sleep = (ms, signal) => new Promise((resolve, reject) => {
 
 /** A failed lookup; `kind` is 'rate-limit', 'network' or 'http'. */
 export class LookupError extends Error {
-  constructor(message, kind) {
+  constructor(message, kind, status = null) {
     super(message);
     this.name = 'LookupError';
     this.kind = kind;
+    this.status = status;
   }
 }
 
@@ -169,7 +170,7 @@ async function fetchLookup(url, { fetchFn, signal, retries, retryDelayMs, onRetr
       await sleep(waitMs, signal);
       continue;
     }
-    if (!res.ok) throw new LookupError(`OpenStreetMap lookup failed (HTTP ${res.status}).`, 'http');
+    if (!res.ok) throw new LookupError(`OpenStreetMap lookup failed (HTTP ${res.status}).`, 'http', res.status);
     return res;
   }
 }

@@ -12,6 +12,8 @@ uploaded to this site.
 
 ## Using the dashboard
 
+Use the UK and Dutch flags to switch between English (the default) and Dutch.
+
 1. Download your travel history from Mijn NS (an `.xls`
    file). The dashboard includes steps for finding the export.
 2. Drop the file onto the page or choose it from your device.
@@ -44,7 +46,8 @@ browser.
 Trip data is parsed and analysed locally in your browser. The dashboard saves
 the trip details needed for its views in browser local storage so the data is
 available when you return. Names and card numbers are not stored. Removing your
-data clears the saved trips and geocoding cache from that browser.
+data clears the saved trips and geocoding cache from that browser. Your language
+choice is saved separately in the browser and is not removed with journey data.
 
 If you choose to estimate missing distances, stop names are sent to Nominatim
 for lookup; journey dates, times, fares, and card details are not sent. Sharing

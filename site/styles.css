@@ -23,7 +23,14 @@ a { color: var(--ns-blue); }
   padding: 1.5rem clamp(1rem, 4vw, 3rem);
 }
 .site-header h1 { color: var(--ns-blue); font-size: clamp(1.4rem, 3vw, 2rem); }
-.header-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.header-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; }
+.header-actions { display: flex; align-items: center; gap: .75rem; }
+.language-selector { display: flex; align-items: center; gap: .25rem; }
+button.language-button { display: grid; place-items: center; width: 46px; height: 34px; padding: .2rem; border: 2px solid transparent; background: transparent; }
+button.language-button:hover { background: #ffd84d; }
+button.language-button[aria-pressed="true"] { border-color: var(--ns-blue); background: #fff; }
+button.language-button:focus-visible { outline: 3px solid var(--ns-blue); outline-offset: 2px; }
+.language-button svg { display: block; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); }
 .github-link { display: inline-flex; flex: none; padding: .35rem; border-radius: 8px; }
 .github-link:hover { background: #ffd84d; }
 .github-link:focus-visible { outline: 3px solid var(--ns-blue); outline-offset: 2px; }

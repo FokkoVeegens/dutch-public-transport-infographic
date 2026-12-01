@@ -7,6 +7,21 @@ export const MODE_LABELS = {
 
 const REQUIRED_COLUMNS = ['Datum', 'Product'];
 
+const FILE_ERRORS = {
+  noWorksheet: 'The workbook has no readable first worksheet.',
+  invalidHeaders: 'This file does not look like an NS journey export: the "Datum" and "Product" columns were not found.',
+  noJourneys: 'No journeys were found in this file.',
+  unsavedFormula: 'A formula has no saved result. Recalculate and save the workbook, then try again.',
+};
+
+export class JourneyFileError extends Error {
+  constructor(code) {
+    super(FILE_ERRORS[code]);
+    this.name = 'JourneyFileError';
+    this.code = code;
+  }
+}
+
 /** Minimal RFC 4180 CSV parser; auto-detects ';' or ',' when no delimiter is given. */
 export function parseCsv(text, delimiter) {
   text = text.replace(/^\uFEFF/, '');
@@ -43,9 +58,15 @@ export async function readJourneyFile(file) {
     return rowsToTrips(parseCsv(new TextDecoder('utf-8').decode(buffer)));
   }
   const { default: parseWorkbook } = await import('../vendor/tabularjs.esm.js');
-  const workbook = await parseWorkbook(new Uint8Array(buffer), { firstRowAsHeader: false });
+  let workbook;
+  try {
+    workbook = await parseWorkbook(new Uint8Array(buffer), { firstRowAsHeader: false });
+  } catch (err) {
+    if (err?.message === FILE_ERRORS.unsavedFormula) throw new JourneyFileError('unsavedFormula');
+    throw err;
+  }
   const sheet = workbook.worksheets?.[0];
-  if (!sheet || !Array.isArray(sheet.data)) throw new Error('The workbook has no readable first worksheet.');
+  if (!sheet || !Array.isArray(sheet.data)) throw new JourneyFileError('noWorksheet');
   return rowsToTrips(sheet.data, { date1904: workbook.date1904 === true });
 }
 
@@ -126,7 +147,7 @@ export function rowsToTrips(rows, { date1904 = false } = {}) {
   const headerIndex = rows.findIndex((r) => Array.isArray(r)
     && REQUIRED_COLUMNS.every((c) => r.some((v) => String(v ?? '').trim() === c)));
   if (headerIndex < 0) {
-    throw new Error('This file does not look like an NS journey export: the "Datum" and "Product" columns were not found.');
+    throw new JourneyFileError('invalidHeaders');
   }
   const header = rows[headerIndex].map((v) => String(v ?? '').trim());
   const col = (name) => header.indexOf(name);
@@ -179,7 +200,7 @@ export function rowsToTrips(rows, { date1904 = false } = {}) {
       travelClass: parseTravelClass(get(row, idx.travelClass)),
     });
   }
-  if (!trips.length) throw new Error('No journeys were found in this file.');
+  if (!trips.length) throw new JourneyFileError('noJourneys');
   trips.sort((a, b) => (a.date + (a.checkIn ?? '')).localeCompare(b.date + (b.checkIn ?? '')));
   return trips;
 }

@@ -7,17 +7,38 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script src="vendor/chart.umd.min.js" defer></script>
-  <script type="module" src="js/app.js?v=summary-preview-1"></script>
+  <script type="module" src="js/app.js?v=language-switch-1"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="header-heading">
-      <h1>My Dutch public transport year</h1>
-      <a class="github-link" href="https://github.com/FokkoVeegens/dutch-public-transport-infographic" target="_blank" rel="noopener noreferrer" aria-label="View this project on GitHub">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297C5.37.297 0 5.67 0 12.297c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.043-1.61-4.043-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.73.083-.73 1.205.084 1.838 1.237 1.838 1.237 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.762-1.605-2.665-.3-5.467-1.334-5.467-5.93 0-1.31.467-2.38 1.236-3.22-.123-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23a11.52 11.52 0 0 1 3.003-.404c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.242 2.873.12 3.176.77.84 1.235 1.91 1.235 3.22 0 4.61-2.807 5.625-5.479 5.922.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.696.825.578C20.565 22.092 24 17.594 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-      </a>
+      <h1 data-i18n="title">My Dutch public transport year</h1>
+      <div class="header-actions">
+        <div class="language-selector" role="group" aria-label="Language" data-i18n-aria-label="language">
+          <button type="button" class="language-button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="true">
+            <svg width="36" height="18" viewBox="0 0 60 30" aria-hidden="true">
+              <clipPath id="uk-diagonal-clip"><path d="M30 15h30v15zv15H30zH0V15zV0h30z"/></clipPath>
+              <rect width="60" height="30" fill="#012169"/>
+              <path d="M0 0 60 30M60 0 0 30" stroke="#fff" stroke-width="6"/>
+              <path d="M0 0 60 30M60 0 0 30" stroke="#c8102e" stroke-width="4" clip-path="url(#uk-diagonal-clip)"/>
+              <path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/>
+              <path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/>
+            </svg>
+          </button>
+          <button type="button" class="language-button" data-language="nl" lang="nl" aria-label="Nederlands" title="Nederlands" aria-pressed="false">
+            <svg width="36" height="24" viewBox="0 0 9 6" aria-hidden="true">
+              <path fill="#ae1c28" d="M0 0h9v2H0z"/>
+              <path fill="#fff" d="M0 2h9v2H0z"/>
+              <path fill="#21468b" d="M0 4h9v2H0z"/>
+            </svg>
+          </button>
+        </div>
+        <a class="github-link" href="https://github.com/FokkoVeegens/dutch-public-transport-infographic" target="_blank" rel="noopener noreferrer" aria-label="View this project on GitHub" data-i18n-aria-label="githubLabel">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297C5.37.297 0 5.67 0 12.297c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.043-1.61-4.043-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.73.083-.73 1.205.084 1.838 1.237 1.838 1.237 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.762-1.605-2.665-.3-5.467-1.334-5.467-5.93 0-1.31.467-2.38 1.236-3.22-.123-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23a11.52 11.52 0 0 1 3.003-.404c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.242 2.873.12 3.176.77.84 1.235 1.91 1.235 3.22 0 4.61-2.807 5.625-5.479 5.922.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.696.825.578C20.565 22.092 24 17.594 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        </a>
+      </div>
     </div>
-    <p class="tagline">Turn your NS journey history into an overview. Your file is processed in this browser and never uploaded to any server or service. This page is not related to NS in any way.</p>
+    <p class="tagline" data-i18n="tagline">Turn your NS journey history into an overview. Your file is processed in this browser and never uploaded to any server or service. This page is not related to NS in any way.</p>
   </header>
 
   <main>
@@ -25,28 +46,28 @@
 
     <section id="empty-state" hidden>
       <div class="card guidance" id="guidance">
-        <h2>How to get your journey data</h2>
+        <h2 data-i18n="guideHeading">How to get your journey data</h2>
         <ol>
-          <li>This page requires you to have a <strong>Mijn NS</strong> account. If you do not have one yet, click the <strong>Activate your account</strong> button on <a href="https://www.ns.nl/en/mijnnszakelijk/login/">https://www.ns.nl/en/mijnnszakelijk/login/</a>.</li>
-          <li>Open <a href="https://www.ns.nl/en/mijnnszakelijk/login/">https://www.ns.nl/en/mijnnszakelijk/login/</a> in your browser.</li>
-          <li>Click <strong>Cardholder</strong> (employee).</li>
-          <li>Log in.</li>
-          <li>Click <strong>Travel history</strong>.</li>
-          <li>Select a date range, for example <strong>01-01-2026 - 01-12-2026</strong>.</li>
-          <li>Click <strong>View trips and transactions</strong>.</li>
-          <li>Click the <strong>Download to Excel</strong> button at the top-right.</li>
-          <li>Upload the Excel file to this page.</li>
+          <li data-i18n-html="guide1">This page requires you to have a <strong>Mijn NS</strong> account. If you do not have one yet, click the <strong>Activate your account</strong> button on <a href="https://www.ns.nl/en/mijnnszakelijk/login/">https://www.ns.nl/en/mijnnszakelijk/login/</a>.</li>
+          <li data-i18n-html="guide2">Open <a href="https://www.ns.nl/en/mijnnszakelijk/login/">https://www.ns.nl/en/mijnnszakelijk/login/</a> in your browser.</li>
+          <li data-i18n-html="guide3">Click <strong>Cardholder</strong> (employee).</li>
+          <li data-i18n="guide4">Log in.</li>
+          <li data-i18n-html="guide5">Click <strong>Travel history</strong>.</li>
+          <li data-i18n-html="guide6">Select a date range, for example <strong>01-01-2026 - 01-12-2026</strong>.</li>
+          <li data-i18n-html="guide7">Click <strong>View trips and transactions</strong>.</li>
+          <li data-i18n-html="guide8">Click the <strong>Download to Excel</strong> button at the top-right.</li>
+          <li data-i18n="guide9">Upload the Excel file to this page.</li>
         </ol>
       </div>
 
       <div class="card">
-        <h2>Load your journey export</h2>
+        <h2 data-i18n="loadHeading">Load your journey export</h2>
         <label class="dropzone" id="dropzone">
           <input type="file" id="file-input" accept=".xls,.xlsx,.csv">
-          <span class="dropzone-title">Drop your <strong>.xls</strong> file here or click to choose</span>
-          <span class="dropzone-hint">The export from your travel history (.xls, .xlsx or .csv). It stays on your device.</span>
+          <span class="dropzone-title" data-i18n-html="dropTitle">Drop your <strong>.xls</strong> file here or click to choose</span>
+          <span class="dropzone-hint" data-i18n="dropHint">The export from your travel history (.xls, .xlsx or .csv). It stays on your device.</span>
         </label>
-        <p class="privacy-note">After loading, only the trip details needed for the charts (date, time, product, from, to, fare) are kept in this browser's local storage, so the dashboard is still here next time. Card numbers and names are not stored. You can remove the data at any time.</p>
+        <p class="privacy-note" data-i18n="privacyNote">After loading, only the trip details needed for the charts (date, time, product, from, to, fare) are kept in this browser's local storage, so the dashboard is still here next time. Card numbers and names are not stored. You can remove the data at any time.</p>
       </div>
     </section>
 
@@ -54,86 +75,86 @@
       <div class="savings-banner" id="savings-banner" role="status" hidden>
         <span class="savings-banner-icon" aria-hidden="true">€</span>
         <span class="savings-banner-text" id="savings-banner-text"></span>
-        <a class="savings-banner-link" href="#savings-card">See the comparison ↓</a>
-        <button type="button" class="savings-banner-close" id="savings-banner-close" aria-label="Hide this message">×</button>
+        <a class="savings-banner-link" href="#savings-card" data-i18n="savingsLink">See the comparison ↓</a>
+        <button type="button" class="savings-banner-close" id="savings-banner-close" aria-label="Hide this message" data-i18n-aria-label="closeBanner">×</button>
       </div>
 
       <div class="toolbar card">
-        <label>Year
+        <label><span data-i18n="year">Year</span>
           <select id="year-select"></select>
         </label>
         <span id="data-info" class="muted"></span>
         <span class="spacer"></span>
-        <button type="button" id="share-button">Download summary image</button>
-        <label class="button secondary">Load another file
+        <button type="button" id="share-button" data-i18n="shareButton">Download summary image</button>
+        <label class="button secondary"><span data-i18n="replaceFile">Load another file</span>
           <input type="file" id="replace-input" accept=".xls,.xlsx,.csv" hidden>
         </label>
-        <button type="button" id="clear-button" class="secondary danger">Remove my data</button>
+        <button type="button" id="clear-button" class="secondary danger" data-i18n="clearData">Remove my data</button>
       </div>
 
       <dialog id="summary-dialog" class="summary-dialog" aria-labelledby="summary-title">
-        <h2 id="summary-title">Your summary image</h2>
-        <img id="summary-image" alt="Summary of the selected period, total distance and number of trips">
+        <h2 id="summary-title" data-i18n="summaryTitle">Your summary image</h2>
+        <img id="summary-image" alt="Summary of the selected period, total distance and number of trips" data-i18n-alt="summaryAlt">
         <p id="summary-error" class="error" role="alert" hidden></p>
         <div class="summary-actions">
-          <a id="summary-download" class="button" download>Download image</a>
-          <button type="button" id="summary-share" class="secondary" hidden>Share image</button>
-          <form method="dialog"><button type="submit" class="secondary">Close</button></form>
+          <a id="summary-download" class="button" download data-i18n="downloadImage">Download image</a>
+          <button type="button" id="summary-share" class="secondary" hidden data-i18n="shareImage">Share image</button>
+          <form method="dialog"><button type="submit" class="secondary" data-i18n="close">Close</button></form>
         </div>
       </dialog>
 
       <div class="kpis">
-        <div class="card kpi"><span class="kpi-label">Trips</span><span class="kpi-value" id="kpi-trips"></span><span class="kpi-sub" id="kpi-trips-sub"></span></div>
-        <div class="card kpi"><span class="kpi-label">Total distance</span><span class="kpi-value" id="kpi-total"></span><span class="kpi-sub" id="kpi-total-sub"></span></div>
-        <div class="card kpi"><span class="kpi-label">Average distance</span><span class="kpi-value" id="kpi-avg"></span><span class="kpi-sub" id="kpi-avg-sub"></span></div>
+        <div class="card kpi"><span class="kpi-label" data-i18n="trips">Trips</span><span class="kpi-value" id="kpi-trips"></span><span class="kpi-sub" id="kpi-trips-sub"></span></div>
+        <div class="card kpi"><span class="kpi-label" data-i18n="totalDistance">Total distance</span><span class="kpi-value" id="kpi-total"></span><span class="kpi-sub" id="kpi-total-sub"></span></div>
+        <div class="card kpi"><span class="kpi-label" data-i18n="averageDistance">Average distance</span><span class="kpi-value" id="kpi-avg"></span><span class="kpi-sub" id="kpi-avg-sub"></span></div>
       </div>
 
       <div class="card" id="estimate-panel" hidden>
-        <h2>Missing distances</h2>
+        <h2 data-i18n="missingDistances">Missing distances</h2>
         <p id="estimate-text"></p>
         <div class="estimate-actions">
-          <button type="button" id="estimate-button">Estimate with OpenStreetMap</button>
-          <button type="button" id="estimate-cancel" class="secondary" hidden>Cancel</button>
+          <button type="button" id="estimate-button" data-i18n="estimateWithOsm">Estimate with OpenStreetMap</button>
+          <button type="button" id="estimate-cancel" class="secondary" hidden data-i18n="cancel">Cancel</button>
           <span id="estimate-progress" class="muted" aria-live="polite"></span>
         </div>
       </div>
 
       <div class="card chart-card">
-        <h2>Kilometres per month</h2>
-        <p class="muted">Stacked by transport type. Trips without a known distance are not included.</p>
-        <div class="chart-wrap"><canvas id="monthly-chart" aria-label="Kilometres per month by transport type"></canvas></div>
+        <h2 data-i18n="monthlyHeading">Kilometres per month</h2>
+        <p class="muted" data-i18n="monthlyNote">Stacked by transport type. Trips without a known distance are not included.</p>
+        <div class="chart-wrap"><canvas id="monthly-chart" aria-label="Kilometres per month by transport type" data-i18n-aria-label="monthlyAria"></canvas></div>
       </div>
 
       <div class="card" id="class-card" hidden>
-        <h2>1st or 2nd class</h2>
+        <h2 data-i18n="classHeading">1st or 2nd class</h2>
         <div class="class-layout">
           <div class="class-stats" id="class-stats"></div>
-          <div class="chart-wrap class-chart"><canvas id="class-chart" aria-label="Train kilometres per month by class"></canvas></div>
+          <div class="chart-wrap class-chart"><canvas id="class-chart" aria-label="Train kilometres per month by class" data-i18n-aria-label="classAria"></canvas></div>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card chart-card">
-          <h2>Favourite hours to travel</h2>
-          <p class="muted" id="hours-note">Trips by check-in hour.</p>
-          <div class="chart-wrap"><canvas id="hours-chart" aria-label="Trips by check-in hour"></canvas></div>
+          <h2 data-i18n="hoursHeading">Favourite hours to travel</h2>
+          <p class="muted" id="hours-note" data-i18n="hoursNote">Trips by check-in hour.</p>
+          <div class="chart-wrap"><canvas id="hours-chart" aria-label="Trips by check-in hour" data-i18n-aria-label="hoursAria"></canvas></div>
         </div>
         <div class="card">
-          <h2>Week rhythm</h2>
-          <p class="muted">Check-ins per weekday and hour. Darker means more trips.</p>
+          <h2 data-i18n="rhythmHeading">Week rhythm</h2>
+          <p class="muted" data-i18n="rhythmNote">Check-ins per weekday and hour. Darker means more trips.</p>
           <div class="heatmap-wrap"><table class="heatmap" id="heatmap"></table></div>
         </div>
       </div>
 
       <div class="card">
-        <h2>Insights</h2>
+        <h2 data-i18n="insightsHeading">Insights</h2>
         <div class="insights" id="insights"></div>
       </div>
 
       <div class="card">
-        <h2>Top routes</h2>
+        <h2 data-i18n="routesHeading">Top routes</h2>
         <table class="routes">
-          <thead><tr><th>Route</th><th>Type</th><th class="num">Trips</th><th class="num">Km</th></tr></thead>
+          <thead><tr><th data-i18n="route">Route</th><th data-i18n="type">Type</th><th class="num" data-i18n="trips">Trips</th><th class="num" data-i18n="km">Km</th></tr></thead>
           <tbody id="routes-body"></tbody>
         </table>
       </div>
@@ -142,15 +163,15 @@
         <div class="savings-head">
           <span class="savings-badge" aria-hidden="true">€</span>
           <div>
-            <p class="savings-eyebrow">Money-saving check</p>
-            <h2 id="savings-title">Could a train subscription save you money?</h2>
+            <p class="savings-eyebrow" data-i18n="savingsEyebrow">Money-saving check</p>
+            <h2 id="savings-title" data-i18n="savingsTitle">Could a train subscription save you money?</h2>
           </div>
         </div>
         <div id="savings-summary" class="savings-summary"></div>
         <details class="savings-details" open>
-          <summary>Compare all NS options</summary>
+          <summary data-i18n="compareOptions">Compare all NS options</summary>
           <table class="routes savings-table">
-            <thead><tr><th>Option</th><th class="num">Per month</th><th class="num">Estimated cost</th><th class="num">Difference</th></tr></thead>
+            <thead><tr><th data-i18n="option">Option</th><th class="num" data-i18n="perMonth">Per month</th><th class="num" data-i18n="estimatedCost">Estimated cost</th><th class="num" data-i18n="difference">Difference</th></tr></thead>
             <tbody id="savings-body"></tbody>
           </table>
         </details>
@@ -160,11 +181,11 @@
   </main>
 
   <footer class="site-footer">
-    Train distances are NS tariff distances based on
+    <span data-i18n-html="footerSources">Train distances are NS tariff distances based on
     <a href="https://www.rijdendetreinen.nl/open-data/treinstations">station</a> and
     <a href="https://www.rijdendetreinen.nl/open-data/tariefafstanden">tariff-distance</a> open data from Rijden de Treinen.
-    Optional estimates use <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> via Nominatim.
-    <p class="disclaimer-note">This site is provided for informational purposes only. Information, estimates and calculations may be incomplete or inaccurate. Use this site at your own risk. To the fullest extent permitted by applicable law, the site owner accepts no liability for any loss or damage arising from the use of, or reliance on, information provided on this site.</p>
+    Optional estimates use <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> via Nominatim.</span>
+    <p class="disclaimer-note" data-i18n="disclaimer">This site is provided for informational purposes only. Information, estimates and calculations may be incomplete or inaccurate. Use this site at your own risk. To the fullest extent permitted by applicable law, the site owner accepts no liability for any loss or damage arising from the use of, or reliance on, information provided on this site.</p>
   </footer>
 </body>
 </html>

@@ -20,8 +20,10 @@
     {
       "id": "dal-voordeel",
       "name": "NS Flex Dal Voordeel",
+      "nameNl": "NS Flex Dal Voordeel",
       "monthlyFee": 6.65,
       "description": "40% off train trips off-peak and at weekends.",
+      "descriptionNl": "40% korting op treinreizen in de daluren en in het weekend.",
       "url": "https://www.ns.nl/abonnementen/dal-voordeel",
       "discounts": { "peak": 0, "offPeak": 0.4, "weekend": 0.4 },
       "firstClassFactors": { "peak": 1.8, "offPeak": 1.08, "weekend": 0.84 }
@@ -29,8 +31,10 @@
     {
       "id": "weekend-vrij",
       "name": "NS Flex Weekend Vrij",
+      "nameNl": "NS Flex Weekend Vrij",
       "monthlyFee": 41.5,
       "description": "Unlimited train travel at weekends.",
+      "descriptionNl": "Onbeperkt met de trein reizen in het weekend.",
       "url": "https://www.ns.nl/abonnementen/weekend-vrij",
       "discounts": { "peak": 0, "offPeak": 0, "weekend": 1 },
       "firstClassFactors": { "peak": 1.8, "offPeak": 1.8, "weekend": 0.24 }
@@ -38,8 +42,10 @@
     {
       "id": "weekend-vrij-dalkorting",
       "name": "NS Flex Weekend Vrij with off-peak discount",
+      "nameNl": "NS Flex Weekend Vrij met dalkorting",
       "monthlyFee": 45.95,
       "description": "Unlimited train travel at weekends and 40% off on weekdays off-peak.",
+      "descriptionNl": "Onbeperkt met de trein reizen in het weekend en 40% korting op werkdagen in de daluren.",
       "url": "https://www.ns.nl/abonnementen/weekend-vrij",
       "discounts": { "peak": 0, "offPeak": 0.4, "weekend": 1 },
       "firstClassFactors": { "peak": 1.8, "offPeak": 1.08, "weekend": 0.24 }
@@ -47,8 +53,10 @@
     {
       "id": "dal-vrij",
       "name": "NS Flex Dal Vrij",
+      "nameNl": "NS Flex Dal Vrij",
       "monthlyFee": 134,
       "description": "Unlimited train travel off-peak and at weekends.",
+      "descriptionNl": "Onbeperkt met de trein reizen in de daluren en in het weekend.",
       "url": "https://www.ns.nl/abonnementen/dal-vrij",
       "discounts": { "peak": 0, "offPeak": 1, "weekend": 1 },
       "firstClassFactors": { "peak": 1.8, "offPeak": 0.48, "weekend": 0.24 }
@@ -56,8 +64,10 @@
     {
       "id": "altijd-vrij",
       "name": "NS Flex Altijd Vrij",
+      "nameNl": "NS Flex Altijd Vrij",
       "monthlyFee": 418.7,
       "description": "Unlimited train travel at any time.",
+      "descriptionNl": "Altijd onbeperkt met de trein reizen.",
       "url": "https://www.ns.nl/abonnementen/altijd-vrij",
       "discounts": { "peak": 1, "offPeak": 1, "weekend": 1 },
       "firstClassFactors": { "peak": 0.64, "offPeak": 0.48, "weekend": 0.24 }
@@ -65,8 +75,10 @@
     {
       "id": "traject-vrij",
       "name": "NS Flex Traject Vrij",
+      "nameNl": "NS Flex Traject Vrij",
       "type": "route",
       "description": "Unlimited train travel on your most-travelled route. The price depends on the route's fare units.",
+      "descriptionNl": "Onbeperkt met de trein reizen op je meest gereisde route. De prijs hangt af van het aantal tariefeenheden van de route.",
       "url": "https://www.ns.nl/abonnementen/traject-vrij",
       "discounts": { "peak": 0, "offPeak": 0, "weekend": 0 },
       "firstClassFactors": { "peak": 1.8, "offPeak": 1.8, "weekend": 1.4 },

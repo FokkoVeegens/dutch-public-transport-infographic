@@ -1,7 +1,9 @@
 // Pure aggregation functions over enriched trips (see distances.enrichTrips).
 
-export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+import { formatNumber, monthsFor, translate, weekdaysFor } from './i18n.js?v=language-switch-1';
+
+export const WEEKDAYS = weekdaysFor('en');
+export const MONTHS = monthsFor('en');
 
 const yearOf = (t) => Number(t.date.slice(0, 4));
 const hourOf = (t) => Number(t.checkIn.slice(0, 2));
@@ -36,7 +38,8 @@ export function kpis(trips) {
 }
 
 /** Kilometres per month split by mode. A single year yields Jan–Dec; 'all' yields every month in range. */
-export function monthlyKmByMode(trips, year) {
+export function monthlyKmByMode(trips, year, language = 'en') {
+  const months = monthsFor(language);
   let keys;
   if (year === 'all') {
     keys = [];
@@ -55,8 +58,8 @@ export function monthlyKmByMode(trips, year) {
     keys = MONTHS.map((_, i) => `${year}-${String(i + 1).padStart(2, '0')}`);
   }
   const labels = year === 'all'
-    ? keys.map((k) => `${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(2, 4)}`)
-    : [...MONTHS];
+    ? keys.map((k) => `${months[Number(k.slice(5)) - 1]} ${k.slice(2, 4)}`)
+    : [...months];
   const index = new Map(keys.map((k, i) => [k, i]));
   const series = {};
   for (const mode of modesOf(trips)) series[mode] = keys.map(() => 0);
@@ -150,48 +153,50 @@ export function classSummary(trips) {
 }
 
 /** Train kilometres per month split by class, in the same shape as monthlyKmByMode. */
-export function monthlyKmByClass(trips, year) {
+export function monthlyKmByClass(trips, year, language = 'en') {
   const train = trips
     .filter((t) => t.product === 'Treinreizen')
     .map((t) => ({ ...t, mode: CLASS_LABELS[t.travelClass === 1 ? 1 : 2] }));
-  const result = monthlyKmByMode(train, year);
+  const result = monthlyKmByMode(train, year, language);
   const ordered = {};
   for (const label of [CLASS_LABELS[2], CLASS_LABELS[1]]) if (result.series[label]) ordered[label] = result.series[label];
   return { labels: result.labels, series: ordered };
 }
 
-const fmt = (n, digits = 0) => n.toLocaleString('en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-
 /** Human-readable insight cards. Each entry: { title, value, detail }. */
-export function insights(trips) {
+export function insights(trips, language = 'en') {
   const out = [];
   if (!trips.length) return out;
+  const t = (key, values) => translate(language, key, values);
+  const fmt = (n, digits = 0) => formatNumber(language, n, digits);
+  const months = monthsFor(language);
+  const weekdays = weekdaysFor(language);
 
   const byMonth = new Map();
   for (const t of trips) byMonth.set(t.date.slice(0, 7), (byMonth.get(t.date.slice(0, 7)) ?? 0) + (t.distanceKm ?? 0));
   const [bestMonth, bestKm] = [...byMonth.entries()].sort((a, b) => b[1] - a[1])[0];
   if (bestKm > 0) {
-    out.push({ title: 'Busiest month', value: `${MONTHS[Number(bestMonth.slice(5)) - 1]} ${bestMonth.slice(0, 4)}`, detail: `${fmt(bestKm)} km travelled` });
+    out.push({ title: t('busiestMonth'), value: `${months[Number(bestMonth.slice(5)) - 1]} ${bestMonth.slice(0, 4)}`, detail: t('kmTravelled', { distance: fmt(bestKm) }) });
   }
 
   const perDay = WEEKDAYS.map(() => 0);
   for (const t of trips) perDay[t.weekday]++;
   const favDay = perDay.indexOf(Math.max(...perDay));
-  out.push({ title: 'Favourite day', value: WEEKDAYS[favDay], detail: `${perDay[favDay]} of ${trips.length} trips` });
+  out.push({ title: t('favouriteDay'), value: weekdays[favDay], detail: t('tripsOf', { count: perDay[favDay], total: trips.length }) });
 
   const timed = trips.filter((t) => t.checkIn);
   if (timed.length) {
     const hours = Array(24).fill(0);
     for (const t of timed) hours[hourOf(t)]++;
     const favHour = hours.indexOf(Math.max(...hours));
-    out.push({ title: 'Favourite hour', value: `${String(favHour).padStart(2, '0')}:00–${String(favHour + 1).padStart(2, '0')}:00`, detail: `${hours[favHour]} check-ins` });
+    out.push({ title: t('favouriteHour'), value: `${String(favHour).padStart(2, '0')}:00–${String(favHour + 1).padStart(2, '0')}:00`, detail: t('checkins', { count: hours[favHour] }) });
     const peak = timed.filter(isPeak).length;
-    out.push({ title: 'Peak-hour travel', value: `${Math.round((peak / timed.length) * 100)}%`, detail: 'of timed trips start on weekdays 06:30–09:00 or 16:00–18:30' });
+    out.push({ title: t('peakHourTravel'), value: `${Math.round((peak / timed.length) * 100)}%`, detail: t('peakHourDetail') });
   }
 
   const longest = trips.filter((t) => t.distanceKm != null).sort((a, b) => b.distanceKm - a.distanceKm)[0];
   if (longest) {
-    out.push({ title: 'Longest trip', value: `${fmt(longest.distanceKm, longest.distanceKm % 1 ? 1 : 0)} km`, detail: `${longest.from} → ${longest.to}` });
+    out.push({ title: t('longestTrip'), value: `${fmt(longest.distanceKm, longest.distanceKm % 1 ? 1 : 0)} km`, detail: `${longest.from} → ${longest.to}` });
   }
 
   const withDuration = trips.filter((t) => t.durationMin != null);
@@ -200,17 +205,17 @@ export function insights(trips) {
     const both = withDuration.filter((t) => t.distanceKm != null && t.durationMin > 0);
     const speed = both.length ? sum(both.map((t) => t.distanceKm)) / (sum(both.map((t) => t.durationMin)) / 60) : null;
     out.push({
-      title: 'Time in transit',
-      value: `${fmt(minutes / 60, 1)} h`,
-      detail: `check-in to check-out over ${withDuration.length} trips${speed ? ` · avg ${fmt(speed)} km/h` : ''}`,
+      title: t('timeInTransit'),
+      value: `${fmt(minutes / 60, 1)} ${t('hoursUnit')}`,
+      detail: t('transitDetail', { count: withDuration.length, speed: speed ? t('averageSpeed', { speed: fmt(speed) }) : '' }),
     });
   }
 
   const days = new Set(trips.map((t) => t.date)).size;
-  out.push({ title: 'Travel days', value: fmt(days), detail: `${fmt(trips.length / days, 1)} trips per travel day` });
+  out.push({ title: t('travelDaysHeading'), value: fmt(days), detail: t('tripsPerDay', { count: fmt(trips.length / days, 1) }) });
 
   const places = new Set(trips.flatMap((t) => [t.from, t.to]).filter(Boolean)).size;
-  out.push({ title: 'Places visited', value: fmt(places), detail: 'distinct stations and stops' });
+  out.push({ title: t('placesVisited'), value: fmt(places), detail: t('distinctStops') });
 
   const paid = trips.filter((t) => t.fare != null);
   if (paid.length) {
@@ -218,9 +223,9 @@ export function insights(trips) {
     const perKmTrips = paid.filter((t) => t.distanceKm > 0);
     const perKm = perKmTrips.length ? sum(perKmTrips.map((t) => t.fare)) / sum(perKmTrips.map((t) => t.distanceKm)) : null;
     out.push({
-      title: 'Fares (excl. VAT)',
+      title: t('faresExVat'),
       value: `€ ${fmt(total, 2)}`,
-      detail: perKm != null ? `≈ € ${fmt(perKm, 2)} per km` : `${paid.length} priced trips`,
+      detail: perKm != null ? t('perKm', { amount: fmt(perKm, 2) }) : t('pricedTrips', { count: paid.length }),
     });
   }
   return out;
