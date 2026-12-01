@@ -5,6 +5,13 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "start": "python -m http.server 8000 --directory site",
+    "vendor:tabularjs": "node scripts/build-tabularjs.mjs",
     "update-data": "node scripts/update-reference-data.mjs"
+  },
+  "dependencies": {
+    "tabularjs": "2.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

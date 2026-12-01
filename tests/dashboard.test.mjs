@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, parseDate, parseAmount, parseTravelClass, rowsToTrips, locationsFromDescription } from '../site/js/parse.js';
+import { parseCsv, parseDate, parseAmount, parseTravelClass, readJourneyFile, rowsToTrips, locationsFromDescription } from '../site/js/parse.js';
 import { buildReference, tariffDistance, enrichTrips, namesNeedingGeocode, geocodeNames, LookupError } from '../site/js/distances.js';
 import { kpis, monthlyKmByMode, topRoutes, tripsByHour, isPeak, classSummary } from '../site/js/analytics.js';
 import { compareCostOptions, travelPeriod, routeFee } from '../site/js/savings.js';
@@ -72,6 +72,44 @@ test('parses NS export values', () => {
   assert.equal(parseAmount(15.87), 15.87);
   assert.deepEqual(parseCsv('a;"b;c"\r\n1;2\n'), [['a', 'b;c'], ['1', '2']]);
   assert.deepEqual(['1e', '2e', '1', '', null].map(parseTravelClass), [1, 2, 1, null, null]);
+});
+
+test('imports synthetic XLS and XLSX exports with cached values and both date systems', async () => {
+  const expected = [
+    { date: '2025-01-01', weekday: 2, product: 'Treinreizen', mode: 'Train', from: 'Den Haag Centraal',
+      to: "'s-Hertogenbosch", checkIn: '08:15', checkOut: '09:30', durationMin: 75, fare: 20.55, travelClass: 1 },
+    { date: '2025-01-02', weekday: 3, product: 'Bus, Tram en Metroreizen', mode: 'Bus/tram/metro', from: 'Rotterdam Centraal',
+      to: 'Leiden Centraal', checkIn: '23:30', checkOut: '00:15', durationMin: 45, fare: 4.25, travelClass: null },
+  ];
+  const { default: parseWorkbook } = await import('../site/vendor/tabularjs.esm.js');
+  for (const name of ['ns-synthetic.xls', 'ns-synthetic.xlsx', 'ns-synthetic-1904.xls', 'ns-synthetic-1904.xlsx']) {
+    const bytes = readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
+    const workbook = await parseWorkbook(new Uint8Array(bytes), { firstRowAsHeader: false });
+    assert.equal(workbook.worksheets[0].data[2][11], '&apos; & < > "', name);
+    if (name === 'ns-synthetic.xlsx') {
+      assert.equal(workbook.worksheets[0].data[2][12], '');
+      assert.equal(workbook.worksheets[0].cells.M3.format, '0 &lt;');
+      assert.equal(workbook.definedNames.EscapedEntity, '"&lt;"');
+    }
+    assert.deepEqual(await readJourneyFile(new File([bytes], name)), expected, name);
+  }
+});
+
+test('imports CSV and HTML tables saved with an XLS extension', async () => {
+  const csv = new File(['Datum;Product;From;To;Prijs (excl. btw)\n01-01-25;Treinreizen;A;B;3,50\n'], 'journeys.CSV');
+  const html = new File(['<html><body><table><tr><th>Datum</th><th>Product</th><th>From</th><th>To</th></tr>'
+    + '<tr><td>01-01-25</td><td>Treinreizen</td><td>A</td><td>B</td></tr></table></body></html>'], 'journeys.xls');
+  assert.equal((await readJourneyFile(csv))[0].fare, 3.5);
+  assert.equal((await readJourneyFile(html))[0].from, 'A');
+});
+
+test('rejects unreadable workbooks and formulas without saved results', async () => {
+  await assert.rejects(readJourneyFile(new File([new Uint8Array([0, 1, 2])], 'bad.xls')));
+  for (const name of ['ns-synthetic-uncached.xls', 'ns-synthetic-invalid-number.xls',
+    'ns-synthetic-uncached.xlsx', 'ns-synthetic-uncached-empty.xlsx']) {
+    const bytes = readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
+    await assert.rejects(readJourneyFile(new File([bytes], name)), /formula has no saved result/i);
+  }
 });
 
 test('rowsToTrips normalises rows and rejects other files', () => {

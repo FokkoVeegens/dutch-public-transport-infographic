@@ -1,4 +1,4 @@
-import { parseCsv, rowsToTrips } from './parse.js';
+import { readJourneyFile } from './parse.js';
 import { buildReference, enrichTrips, namesNeedingGeocode, geocodeNames } from './distances.js';
 import {
   availableYears, filterYear, kpis, monthlyKmByMode, tripsByHour, weekdayHourMatrix,
@@ -78,20 +78,11 @@ async function loadCostConfig() {
   return state.costConfig;
 }
 
-async function readFileRows(file) {
-  const buffer = await file.arrayBuffer();
-  if (/\.csv$/i.test(file.name)) return parseCsv(new TextDecoder('utf-8').decode(buffer));
-  const XLSX = await import('../vendor/xlsx.esm.js');
-  const wb = XLSX.read(buffer, { cellDates: true });
-  const sheet = wb.Sheets[wb.SheetNames[0]];
-  return XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null });
-}
-
 async function handleFile(file) {
   if (!file) return;
   showError('');
   try {
-    const trips = rowsToTrips(await readFileRows(file));
+    const trips = await readJourneyFile(file);
     state.trips = trips;
     state.meta = { fileName: file.name, importedAt: new Date().toISOString() };
     state.year = null;

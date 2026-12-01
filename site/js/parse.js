@@ -37,16 +37,28 @@ export function parseCsv(text, delimiter) {
   return rows.filter((r) => r.some((v) => v !== ''));
 }
 
+export async function readJourneyFile(file) {
+  const buffer = await file.arrayBuffer();
+  if (/\.csv$/i.test(file.name)) {
+    return rowsToTrips(parseCsv(new TextDecoder('utf-8').decode(buffer)));
+  }
+  const { default: parseWorkbook } = await import('../vendor/tabularjs.esm.js');
+  const workbook = await parseWorkbook(new Uint8Array(buffer), { firstRowAsHeader: false });
+  const sheet = workbook.worksheets?.[0];
+  if (!sheet || !Array.isArray(sheet.data)) throw new Error('The workbook has no readable first worksheet.');
+  return rowsToTrips(sheet.data, { date1904: workbook.date1904 === true });
+}
+
 function pad(n) { return String(n).padStart(2, '0'); }
 
 /** Returns an ISO date (YYYY-MM-DD) from a dd-mm-yy(yy) string, a Date, or an Excel serial number. */
-export function parseDate(value) {
+export function parseDate(value, date1904 = false) {
   if (value == null || value === '') return null;
   if (value instanceof Date && !isNaN(value)) {
     return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
   }
   if (typeof value === 'number') {
-    const d = new Date(Math.round((value - 25569) * 86400000));
+    const d = new Date(Math.round((value + (date1904 ? 1462 : 0) - 25569) * 86400000));
     return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
   }
   const m = String(value).trim().match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/);
@@ -110,7 +122,7 @@ export function locationsFromDescription(value) {
   return parts.length === 2 && parts[0] && parts[1] ? { from: parts[0].trim(), to: parts[1].trim() } : null;
 }
 
-export function rowsToTrips(rows) {
+export function rowsToTrips(rows, { date1904 = false } = {}) {
   const headerIndex = rows.findIndex((r) => Array.isArray(r)
     && REQUIRED_COLUMNS.every((c) => r.some((v) => String(v ?? '').trim() === c)));
   if (headerIndex < 0) {
@@ -138,7 +150,7 @@ export function rowsToTrips(rows) {
   const trips = [];
   for (const row of rows.slice(headerIndex + 1)) {
     if (!Array.isArray(row)) continue;
-    const date = parseDate(get(row, idx.date));
+    const date = parseDate(get(row, idx.date), date1904);
     const product = text(row, idx.product);
     if (!date || !product) continue;
     const checkIn = parseTime(get(row, idx.checkIn));

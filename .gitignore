@@ -8,6 +8,14 @@
 *.xltm
 *.ods
 ~$*
+!tests/fixtures/ns-synthetic.xls
+!tests/fixtures/ns-synthetic.xlsx
+!tests/fixtures/ns-synthetic-1904.xls
+!tests/fixtures/ns-synthetic-1904.xlsx
+!tests/fixtures/ns-synthetic-uncached.xls
+!tests/fixtures/ns-synthetic-invalid-number.xls
+!tests/fixtures/ns-synthetic-uncached.xlsx
+!tests/fixtures/ns-synthetic-uncached-empty.xlsx
 
 # CSV / delimited data
 *.csv

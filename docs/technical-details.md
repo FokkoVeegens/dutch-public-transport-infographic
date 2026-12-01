@@ -11,6 +11,28 @@ npm test             # runs the unit tests (Node.js 20+)
 npm run update-data  # downloads newer station/tariff-distance files, if any (Node.js 22+)
 ```
 
+## Spreadsheet parser
+
+XLS and XLSX files are read locally using a vendored TabularJS bundle; CSV files
+use the site's existing CSV parser. The bundle is built from the pinned npm
+package's source because its published browser bundle lacks support for some
+XLS text cells. A local patch reads only the first worksheet and preserves saved
+formula results, workbook date systems, worksheet ordering, and XML escaping.
+A workbook with an unsaved formula result must be recalculated and saved before
+importing.
+
+To update the parser, update its pinned version and compatibility patch, then
+rebuild the bundle and its license notices (requires Git):
+
+```powershell
+npm ci
+npm run vendor:tabularjs
+npm test
+npm audit
+```
+
+The spreadsheet fixtures in `tests/fixtures/` contain synthetic data only.
+
 ## Reference data updates
 
 The workflow in

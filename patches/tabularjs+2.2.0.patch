@@ -1,0 +1,273 @@
+diff --git a/src/parser/xls.js b/src/parser/xls.js
+--- a/src/parser/xls.js
++++ b/src/parser/xls.js
+@@ -1,6 +1,6 @@
+ import { loadAsBuffer, parse } from '../utils/loader.js';
+ import CFB from '../utils/cfb.js';
+-import { decodePTG, BUILTIN_NAMES } from '../utils/ptg-decoder.js';
++import { BUILTIN_NAMES } from '../utils/ptg-decoder.js';
+ import { decryptWorkbook } from '../utils/xls-crypto.js';
+ import {
+     getColumnName,
+@@ -952,7 +952,7 @@ function styleToCss(style) {
+     return css.join('; ');
+ }
+ 
+-function cellsToJspreadsheet(cells, columns, rows, mergedCells, formats, formulaContext = null) {
++function cellsToJspreadsheet(cells, columns, rows, mergedCells, formats) {
+     if (cells.length === 0) return {
+         data: [],
+         columns: [],
+@@ -993,42 +993,11 @@ function cellsToJspreadsheet(cells, columns, rows, mergedCells, formats, formula
+     cells.forEach(cell => {
+         const address = getCellNameFromCoords(cell.col, cell.row);
+ 
+-        // ALWAYS check for formulas and prefer them over calculated values
+-        if (cell.type === 'formula') {
+-            // This cell contains a formula
+-            if (cell.formula && cell.formula.length > 0) {
+-                try {
+-                    // Prepare cell context for relative reference adjustment (for shared formulas)
+-                    const cellContext = cell.sharedFormulaBase ? {
+-                        row: cell.row,
+-                        col: cell.col,
+-                        baseRow: cell.sharedFormulaBase.row,
+-                        baseCol: cell.sharedFormulaBase.col
+-                    } : null;
+-
+-                    const formulaStr = decodePTG(new Uint8Array(cell.formula), false, cellContext,
+-                        { ...(formulaContext || {}), extra: cell.formulaExtra });
+-
+-                    // Store formula in data with = prefix
+-                    data[cell.row][cell.col] = formulaStr ? '=' + formulaStr : '=';
+-
+-                    // Store formula in cells metadata (Jspreadsheet Pro format)
+-                    if (!cellsObj[address]) {
+-                        cellsObj[address] = {};
+-                    }
+-                    cellsObj[address].formula = formulaStr;
+-                } catch (err) {
+-                    // Undecodable formula: keep the value Excel cached instead of emitting a wrong formula
+-                    data[cell.row][cell.col] = cell.value === null || cell.value === undefined ? '' : cell.value;
+-                }
+-            } else {
+-                // Formula cell but no tokens
+-                data[cell.row][cell.col] = `=FORMULA(${JSON.stringify(cell.value)})`;
+-            }
+-        } else {
+-            // Regular value cell
+-            data[cell.row][cell.col] = cell.value;
++        if (cell.type === 'formula' && (cell.value == null ||
++            (typeof cell.value === 'number' && !Number.isFinite(cell.value)))) {
++            throw new Error('A formula has no saved result. Recalculate and save the workbook, then try again.');
+         }
++        data[cell.row][cell.col] = cell.value;
+ 
+         // Convert style to CSS
+         if (cell.style) {
+@@ -1148,6 +1117,14 @@ export function parseWorkbookStream(stream) {
+     // write-protected workbooks are RC4-encrypted with Excel's default password
+     const workbookData = decryptWorkbook(stream);
+     const records = parseBIFFRecords(workbookData);
++    // DATEMODE is a workbook-global BIFF record.
++    const dateModeRecord = records.find(r => r.type === 0x0022);
++    if (dateModeRecord && dateModeRecord.data.length < 2) {
++        throw new Error('Invalid XLS date mode');
++    }
++    const dateMode = dateModeRecord ? readUInt16LE(dateModeRecord.data, 0) : 0;
++    if (dateMode > 1) throw new Error('Invalid XLS date mode');
++    const date1904 = dateMode === 1;
+ 
+     // Parse Shared String Table
+     let sst = [];
+@@ -1209,9 +1186,6 @@ export function parseWorkbookStream(stream) {
+         });
+     });
+ 
+-    // Names, external sheets and add-in functions that formulas refer to
+-    const formulaContext = parseFormulaContext(records, sheets.map(s => s.name));
+-
+     // Parse cell data with all information
+     const allCells = parseCellRecords(records, sst, xfStyles, workbookData);
+ 
+@@ -1228,13 +1202,13 @@ export function parseWorkbookStream(stream) {
+     const globalStyles = [];
+     const styleMap = new Map(); // CSS string -> index
+ 
+-    // Create worksheets - one for each sheet
+-    const worksheets = sheets.map((sheet, index) => {
++    // Create the first worksheet.
++    const worksheets = sheets.slice(0, 1).map((sheet, index) => {
+         const sheetCells = cellsBySheet[index] || [];
+         const sheetMergedCells = mergedCellsBySheet[index] || [];
+         const sheetColumns = columnsBySheet[index] || [];
+         const sheetRows = rowsBySheet[index] || {};
+-        const sheetData = cellsToJspreadsheet(sheetCells, sheetColumns, sheetRows, sheetMergedCells, formats, formulaContext);
++        const sheetData = cellsToJspreadsheet(sheetCells, sheetColumns, sheetRows, sheetMergedCells, formats);
+ 
+         // Convert worksheet styles from CSS strings to global style indices
+         const worksheetStyleIndices = {};
+@@ -1273,7 +1247,8 @@ export function parseWorkbookStream(stream) {
+     // Include globalStyles array which contains CSS strings referenced by indices in worksheet.style
+     return {
+         worksheets,
+-        style: globalStyles
++        style: globalStyles,
++        date1904
+     };
+ }
+ 
+diff --git a/src/parser/xlsx.js b/src/parser/xlsx.js
+--- a/src/parser/xlsx.js
++++ b/src/parser/xlsx.js
+@@ -32,13 +32,7 @@ function cellRefToCoords(ref) {
+ function cleanFormula(formula) {
+     if (!formula) return formula;
+ 
+-    // Decode HTML entities
+-    formula = formula
+-        .replace(/&amp;/g, '&')
+-        .replace(/&lt;/g, '<')
+-        .replace(/&gt;/g, '>')
+-        .replace(/&quot;/g, '"')
+-        .replace(/&apos;/g, "'");
++    formula = decodeXmlEntities(formula);
+ 
+     // Remove Excel internal prefixes (case insensitive)
+     // Includes: _xlnm., _xlfn., _xll., _xlws.
+@@ -1412,9 +1406,6 @@ async function parseWorksheet(zip, sheetPath, sheetIndex, sharedStrings, styles)
+         }
+     });
+ 
+-    // Shared formula masters by si: { formula, row, col }
+-    const sharedFormulas = {};
+-
+     // Parse rows
+     const rows = findNodes(parsed, 'row');
+     rows.forEach(row => {
+@@ -1464,7 +1455,7 @@ async function parseWorksheet(zip, sheetPath, sheetIndex, sharedStrings, styles)
+                     value = rawValue.startsWith('#') ? rawValue : `#${rawValue}`;
+                 } else if (cellType === 'str') {
+                     // String formula result
+-                    value = rawValue;
++                    value = decodeXmlEntities(rawValue);
+                 } else {
+                     // Number (0 included; -0 normalized to 0); anything non-numeric is kept as text
+                     const num = rawValue.trim() === '' ? NaN : Number(rawValue);
+@@ -1478,34 +1469,14 @@ async function parseWorksheet(zip, sheetPath, sheetIndex, sharedStrings, styles)
+                 }
+             }
+ 
+-            // Check for formula - if formula exists, use it in data instead of calculated value
++            // Return saved formula results rather than formula text.
+             const fNode = findNodes(cell, 'f')[0];
+-            let finalValue = value;
+-            if (fNode) {
+-                const fAttrs = parseAttributes(fNode);
+-                const formula = getTextContent(fNode);
+-                let cleanedFormula = null;
+-                if (formula) {
+-                    // Clean up Excel internal references
+-                    cleanedFormula = cleanFormula(formula);
+-                    if (fAttrs.t === 'shared' && fAttrs.si !== undefined) {
+-                        // Master cell of a shared formula
+-                        sharedFormulas[fAttrs.si] = { formula: cleanedFormula, row: coords.row, col: coords.col };
+-                    }
+-                } else if (fAttrs.t === 'shared' && sharedFormulas[fAttrs.si]) {
+-                    // Dependent cell: translate the master formula to this position
+-                    const master = sharedFormulas[fAttrs.si];
+-                    cleanedFormula = translateFormula(master.formula, coords.row - master.row, coords.col - master.col);
+-                }
+-                if (cleanedFormula) {
+-                    // Store formula in data with = prefix
+-                    finalValue = '=' + cleanedFormula;
+-                }
++            if (fNode && (!vNode || (cellType !== 'str' && !getTextContent(vNode).trim()))) {
++                throw new Error('A formula has no saved result. Recalculate and save the workbook, then try again.');
+             }
+ 
+-            // Store value (formula if exists, otherwise raw value)
+             if (!result.data[coords.row]) result.data[coords.row] = [];
+-            result.data[coords.row][coords.col] = finalValue;
++            result.data[coords.row][coords.col] = value;
+ 
+             // Store style
+             if (styleIdx) {
+@@ -1562,14 +1533,7 @@ async function parseWorksheet(zip, sheetPath, sheetIndex, sharedStrings, styles)
+                         }
+ 
+                         if (formatCode) {
+-                            // Decode HTML entities in format code
+-                            formatCode = formatCode
+-                                .replace(/&amp;/g, '&')
+-                                .replace(/&lt;/g, '<')
+-                                .replace(/&gt;/g, '>')
+-                                .replace(/&quot;/g, '"')
+-                                .replace(/&apos;/g, "'");
+-                            cellProps.format = formatCode;
++                            cellProps.format = decodeXmlEntities(formatCode);
+                         }
+                     }
+ 
+@@ -2070,6 +2034,18 @@ async function parseWorkbook(zip) {
+ 
+     const xml = await readZipEntry(file, 'string');
+     const parsed = parser(xml);
++    const workbookPr = findNodes(parsed, 'workbookPr')[0];
++    const date1904 = workbookPr ? ['1', 'true'].includes(parseAttributes(workbookPr).date1904) : false;
++    const relsFile = zip.file('xl/_rels/workbook.xml.rels');
++    if (!relsFile) throw new Error('Workbook relationships are missing');
++    const rels = parser(await readZipEntry(relsFile, 'string'));
++    const sheetPaths = new Map();
++    findNodes(rels, 'Relationship').forEach(rel => {
++        const attrs = parseAttributes(rel);
++        if (attrs.Type?.endsWith('/worksheet') && attrs.TargetMode !== 'External') {
++            sheetPaths.set(attrs.Id, resolveZipPath('xl', attrs.Target));
++        }
++    });
+ 
+     const sheets = [];
+     const sheetNodes = findNodes(parsed, 'sheet');
+@@ -2097,7 +2073,7 @@ async function parseWorkbook(zip) {
+         }
+     });
+ 
+-    return { sheets, definedNames };
++    return { sheets, definedNames, date1904, sheetPaths };
+ }
+ 
+ // Main XLSX parser
+@@ -2128,18 +2104,20 @@ export async function parseXLSX(input, options = {}) {
+     const styles = await parseStyles(zip);
+ 
+     // Parse workbook to get sheet names and defined names
+-    const { sheets, definedNames } = await parseWorkbook(zip);
++    const { sheets, definedNames, date1904, sheetPaths } = await parseWorkbook(zip);
+ 
+-    // Parse each worksheet
++    // Parse the first worksheet.
+     const worksheets = [];
+     const allValidations = []; // Collect validations (includes conditional formatting with action:'format')
+     const globalStyles = []; // Global style array
+     const styleMap = new Map(); // CSS string -> index
+ 
+-    for (let i = 0; i < sheets.length; i++) {
++    for (let i = 0; i < Math.min(sheets.length, 1); i++) {
+         const sheet = sheets[i];
+-        const sheetPath = `xl/worksheets/sheet${i + 1}.xml`;
++        const sheetPath = sheetPaths.get(sheet.id);
++        if (!sheetPath) throw new Error('The first worksheet is missing or unsupported');
+         const sheetData = await parseWorksheet(zip, sheetPath, i + 1, sharedStrings, styles);
++        if (!sheetData) throw new Error('The first worksheet is missing');
+ 
+         if (sheetData) {
+             const worksheet = {
+@@ -2232,7 +2210,7 @@ export async function parseXLSX(input, options = {}) {
+         }
+     }
+ 
+-    const result = { worksheets };
++    const result = { worksheets, date1904 };
+ 
+     // Add global style array if any styles exist
+     if (globalStyles.length > 0) {
