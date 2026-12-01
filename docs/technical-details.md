@@ -42,6 +42,42 @@ npm audit
 
 The spreadsheet fixtures in `tests/fixtures/` contain synthetic data only.
 
+## Distance lookups
+
+`Treinreizen` and `Reizen op Rekening Trein` use the same train classification
+for tariff distances, charts and cost comparisons. Previously saved trips are
+reclassified when the dashboard loads, without changing their product label.
+
+Intercity Direct Toeslag rows are excluded entirely as non-journey charges,
+including from Missing distances and previously saved imports. This exclusion
+takes priority over unknown endpoints. The separate journey row supplies the distance.
+Rows whose origin or destination contains `Onbekend` are excluded from all
+calculations and shown in Missing distances, except for surcharge rows. The
+parser reports their date, time, endpoints and product separately, even if no
+usable trips remain.
+
+Ignoring a location in a clarification box excludes all trips with that
+endpoint from the report, including charts, savings and the summary image.
+Ignored locations can be included again. The choice is saved with the current
+import and reset when another file is loaded or the data is removed. Missing
+distances and ignored rows are reported for the whole file, not just the
+selected year.
+
+Nominatim lookups search the point-of-interest and railway layers for up to 40
+matches, retaining only results tagged as public transport stops, stations,
+platforms or station entrances. Results within 1 km of an earlier match are
+treated as the same location; the first result is retained. A single remaining
+match is used automatically, while missing locations and matches more than 1 km
+apart remain without a distance. The estimate panel lets users select a
+candidate or submit a more specific location to query again. Nominatim may not
+index or return every stop.
+
+Refined results are cached under the original stop name so all trips using that
+stop are updated. Candidates, misses and selected coordinates are saved locally,
+including partial progress after cancellation. Previously saved coordinates are
+retained; unresolved older matches without stop classifications require a new
+search instead of being selected automatically.
+
 ## Reference data updates
 
 The workflow in

@@ -1,6 +1,8 @@
 // Compares NS cost-reduction options against the train fares actually paid.
 // All prices, discounts, 1st class factors and peak hours come from data/ns-cost-options.json.
 
+import { isTrainTrip } from './parse.js?v=train-on-account-1';
+
 const toMinutes = (hhmm) => {
   const [h, m] = String(hhmm).split(':').map(Number);
   return h * 60 + m;
@@ -66,7 +68,7 @@ function tripPrice(t, option, config, onRoute) {
 export function compareCostOptions(trips, config) {
   const vat = 1 + (config.vatRate ?? 0);
   const train = trips
-    .filter((t) => t.product === 'Treinreizen' && t.fare > 0)
+    .filter((t) => isTrainTrip(t) && t.fare > 0)
     .map((t) => ({ ...t, fullFare: t.fare * vat, period: travelPeriod(t, config.peakHours) }));
   if (!train.length) return null;
 

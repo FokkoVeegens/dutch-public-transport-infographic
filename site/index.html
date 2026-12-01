@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Dutch public transport year</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=ignored-unknown-1">
   <script src="vendor/chart.umd.min.js" defer></script>
-  <script type="module" src="js/app.js?v=language-switch-1"></script>
+  <script type="module" src="js/app.js?v=train-on-account-1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -67,7 +67,7 @@
           <span class="dropzone-title" data-i18n-html="dropTitle">Drop your <strong>.xls</strong> file here or click to choose</span>
           <span class="dropzone-hint" data-i18n="dropHint">The export from your travel history (.xls, .xlsx or .csv). It stays on your device.</span>
         </label>
-        <p class="privacy-note" data-i18n="privacyNote">After loading, only the trip details needed for the charts (date, time, product, from, to, fare) are kept in this browser's local storage, so the dashboard is still here next time. Card numbers and names are not stored. You can remove the data at any time.</p>
+        <p class="privacy-note" data-i18n="privacyNote">Trip details needed for the dashboard and ignored-row report (date, time, product, from, to, fare), and your ignore choices, are kept in this browser's local storage. Card numbers and cardholder names are not stored. You can remove the data at any time.</p>
       </div>
     </section>
 
@@ -110,13 +110,26 @@
       </div>
 
       <div class="card" id="estimate-panel" hidden>
-        <h2 data-i18n="missingDistances">Missing distances</h2>
+        <h2 class="estimate-heading">
+          <svg class="warning-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 2.5 22 21H2Z" fill="#ffc917" stroke="#1c1f2a" stroke-width="1.5"></path>
+            <path d="M12 8v6m0 3v.2" fill="none" stroke="#1c1f2a" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <span data-i18n="missingDistances">Missing distances</span>
+        </h2>
+        <div id="estimate-ignored" hidden>
+          <p id="estimate-ignored-summary"></p>
+          <p id="estimate-ignored-selected-summary"></p>
+          <ul id="estimate-ignored-list"></ul>
+          <div class="estimate-actions" id="estimate-ignored-locations"></div>
+        </div>
         <p id="estimate-text"></p>
         <div class="estimate-actions">
           <button type="button" id="estimate-button" data-i18n="estimateWithOsm">Estimate with OpenStreetMap</button>
           <button type="button" id="estimate-cancel" class="secondary" hidden data-i18n="cancel">Cancel</button>
           <span id="estimate-progress" class="muted" aria-live="polite"></span>
         </div>
+        <div id="estimate-clarifications"></div>
       </div>
 
       <div class="card chart-card">

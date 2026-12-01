@@ -1,15 +1,17 @@
-import { JourneyFileError, readJourneyFile } from './parse.js?v=language-switch-1';
-import { buildReference, enrichTrips, namesNeedingGeocode, geocodeNames, LookupError } from './distances.js?v=language-switch-1';
+import { JourneyFileError, readJourneyFile, hasUnknownEndpoint, isIntercityDirectSurcharge, isTrainTrip } from './parse.js?v=train-on-account-1';
+import { buildReference, enrichTrips, namesNeedingGeocode, namesNeedingClarification, normaliseName, geocodeNames, prepareGeocodeCache, LookupError } from './distances.js?v=train-on-account-1';
 import {
   availableYears, filterYear, kpis, monthlyKmByMode, tripsByHour, weekdayHourMatrix,
   topRoutes, insights, classSummary, monthlyKmByClass,
-} from './analytics.js?v=language-switch-1';
-import { compareCostOptions } from './savings.js';
-import { createShareImage } from './share.js?v=language-switch-1';
-import { formatEuro, formatNumber, localeFor, modeLabel, translate, translatePage, weekdaysFor } from './i18n.js?v=language-switch-1';
+} from './analytics.js?v=train-on-account-1';
+import { compareCostOptions } from './savings.js?v=train-on-account-1';
+import { createShareImage } from './share.js?v=train-on-account-1';
+import { formatEuro, formatNumber, localeFor, modeLabel, translate, translatePage, weekdaysFor } from './i18n.js?v=ignored-unknown-1';
 
 const STORAGE = {
   trips: 'ptd.trips.v1',
+  ignored: 'ptd.ignored.v1',
+  ignoredLocations: 'ptd.ignoredLocations.v1',
   meta: 'ptd.meta.v1',
   geocache: 'ptd.geocache.v1',
 };
@@ -24,7 +26,7 @@ const MODE_COLOURS = {
 const FALLBACK_COLOURS = ['#e05a2b', '#2e9e6a', '#8e44ad', '#5d6475'];
 
 const $ = (id) => document.getElementById(id);
-const state = { trips: null, meta: null, geocache: {}, ref: null, costConfig: undefined, bannerClosed: false, year: null, charts: {}, abort: null, language: 'en' };
+const state = { trips: null, ignored: [], ignoredLocations: [], meta: null, geocache: {}, ref: null, costConfig: undefined, bannerClosed: false, year: null, charts: {}, abort: null, language: 'en' };
 const dynamicMessages = new Map();
 let renderVersion = 0;
 let summaryFile = null;
@@ -110,11 +112,17 @@ async function handleFile(file) {
   if (!file) return;
   showError();
   try {
-    const trips = await readJourneyFile(file);
+    const ignored = [];
+    const trips = await readJourneyFile(file, { onIgnored: (row) => ignored.push(row) });
+    state.abort?.abort();
     state.trips = trips;
+    state.ignored = ignored;
+    state.ignoredLocations = [];
     state.meta = { fileName: file.name, importedAt: new Date().toISOString() };
     state.year = null;
     writeJson(STORAGE.trips, trips);
+    writeJson(STORAGE.ignored, ignored);
+    writeJson(STORAGE.ignoredLocations, state.ignoredLocations);
     writeJson(STORAGE.meta, state.meta);
     await render();
   } catch (err) {
@@ -130,7 +138,7 @@ function clearData() {
   if (!confirm(t('clearConfirmation'))) return;
   state.abort?.abort();
   for (const key of Object.values(STORAGE)) localStorage.removeItem(key);
-  Object.assign(state, { trips: null, meta: null, geocache: {}, year: null });
+  Object.assign(state, { trips: null, ignored: [], ignoredLocations: [], meta: null, geocache: {}, year: null });
   render();
 }
 
@@ -139,35 +147,53 @@ function destroyCharts() {
   state.charts = {};
 }
 
+function partitionTrips() {
+  const keys = new Set(state.ignoredLocations.map(normaliseName));
+  const included = [];
+  const ignored = [];
+  for (const trip of Array.isArray(state.trips) ? state.trips : []) {
+    const target = keys.has(normaliseName(trip.from)) || keys.has(normaliseName(trip.to)) ? ignored : included;
+    target.push(trip);
+  }
+  return { included, ignored };
+}
+
 async function render() {
   const version = ++renderVersion;
-  const hasData = Array.isArray(state.trips) && state.trips.length > 0;
+  const { included: sourceTrips, ignored: ignoredTrips } = partitionTrips();
+  const hasData = sourceTrips.length > 0 || ignoredTrips.length > 0 || state.ignored.length > 0;
   $('empty-state').hidden = hasData;
   $('dashboard').hidden = !hasData;
   if (!hasData) { destroyCharts(); return; }
 
-  let ref;
-  try {
-    ref = await loadReference();
-  } catch {
-    if (version === renderVersion) showError(() => t('referenceError'));
-    return;
+  let ref = state.ref;
+  if (sourceTrips.length) {
+    try {
+      ref = await loadReference();
+    } catch {
+      if (version === renderVersion) {
+        showError(() => t('referenceError'));
+        renderEstimatePanel([], null, ignoredTrips);
+      }
+      return;
+    }
   }
   if (version !== renderVersion) return;
-  const enriched = enrichTrips(state.trips, ref, state.geocache);
+  const enriched = sourceTrips.length ? enrichTrips(sourceTrips, ref, state.geocache) : [];
 
-  const years = availableYears(enriched);
-  if (state.year == null) state.year = String(years[0]);
+  const years = availableYears([...enriched, ...ignoredTrips, ...state.ignored.filter((row) => row.date)]);
+  if (state.year == null) state.year = years.length ? String(years[0]) : 'all';
   const select = $('year-select');
   select.innerHTML = [...years.map((y) => `<option value="${y}">${y}</option>`), `<option value="all">${t('allYears')}</option>`].join('');
   select.value = state.year;
 
   const imported = state.meta?.importedAt ? new Date(state.meta.importedAt).toLocaleDateString(localeFor(state.language)) : '';
-  $('data-info').textContent = t('dataInfo', { count: state.trips.length, fileName: state.meta?.fileName, imported });
+  $('data-info').textContent = t('dataInfo', { count: sourceTrips.length, fileName: state.meta?.fileName, imported });
 
   const trips = filterYear(enriched, state.year);
+  $('share-button').disabled = trips.length === 0;
   renderKpis(trips);
-  renderEstimatePanel(enriched, ref);
+  renderEstimatePanel(enriched, ref, ignoredTrips);
   renderCharts(trips);
   renderClass(trips);
   renderHeatmap(trips);
@@ -195,7 +221,7 @@ function renderKpis(trips) {
 function showSummary() {
   showError();
   try {
-    const trips = enrichTrips(state.trips, state.ref, state.geocache);
+    const trips = enrichTrips(partitionTrips().included, state.ref, state.geocache);
     summaryFile = createShareImage(trips, state.year, state.language);
     summaryUrl = URL.createObjectURL(summaryFile);
     $('summary-image').src = summaryUrl;
@@ -241,15 +267,22 @@ function closeSummary() {
   summaryUrl = null;
 }
 
-function renderEstimatePanel(enriched, ref) {
+function renderEstimatePanel(enriched, ref, ignoredTrips) {
   const unknown = enriched.filter((t) => t.distanceKm == null).length;
   const names = namesNeedingGeocode(enriched, ref, state.geocache);
   const running = Boolean(state.abort);
-  $('estimate-panel').hidden = unknown === 0 && !running;
+  $('estimate-panel').hidden = unknown === 0 && state.ignored.length === 0 && ignoredTrips.length === 0 && !running;
+  renderIgnoredRows(ignoredTrips);
   if (running) return;
   $('estimate-cancel').hidden = true;
   setMessage('estimate-progress', null);
-  if (names.length) {
+  renderLocationClarifications(enriched, ref);
+  $('estimate-text').hidden = unknown === 0;
+  if (!unknown) {
+    setMessage('estimate-text', null);
+    setMessage('estimate-button', null);
+    $('estimate-button').hidden = true;
+  } else if (names.length) {
     setMessage('estimate-text', () => t('estimateDescription', { unknown, stops: names.length }));
     $('estimate-button').hidden = false;
     setMessage('estimate-button', () => t('estimateLookup', { stops: names.length }));
@@ -260,17 +293,126 @@ function renderEstimatePanel(enriched, ref) {
   }
 }
 
-async function runEstimate() {
+function renderIgnoredRows(ignoredTrips) {
+  const ignored = [...state.ignored, ...ignoredTrips];
+  $('estimate-ignored').hidden = ignored.length === 0;
+  $('estimate-ignored-summary').hidden = state.ignored.length === 0;
+  $('estimate-ignored-selected-summary').hidden = ignoredTrips.length === 0;
+  setMessage('estimate-ignored-summary', state.ignored.length ? () => t('ignoredUnknownRows', { count: state.ignored.length }) : null);
+  setMessage('estimate-ignored-selected-summary', ignoredTrips.length ? () => t('ignoredSelectedRows', { count: ignoredTrips.length }) : null);
+  $('estimate-ignored-list').innerHTML = ignored.map((row) => {
+    const date = row.date
+      ? new Date(`${row.date}T00:00:00Z`).toLocaleDateString(localeFor(state.language), { timeZone: 'UTC' })
+      : row.dateText || t('unknownDate');
+    const details = [`${date}${row.checkIn ? ` ${row.checkIn}` : ''}`, `${row.from || '–'} → ${row.to || '–'}`];
+    if (row.product) details.push(row.product);
+    return `<li>${escapeHtml(details.join(' · '))}</li>`;
+  }).join('');
+  const locations = $('estimate-ignored-locations');
+  locations.innerHTML = '';
+  locations.hidden = state.ignoredLocations.length === 0;
+  for (const name of state.ignoredLocations) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = t('includeLocation', { name: name || t('missingLocation') });
+    button.addEventListener('click', () => {
+      state.ignoredLocations = state.ignoredLocations.filter((item) => normaliseName(item) !== normaliseName(name));
+      writeJson(STORAGE.ignoredLocations, state.ignoredLocations);
+      render();
+    });
+    locations.append(button);
+  }
+}
+
+function renderLocationClarifications(enriched, ref) {
+  const container = $('estimate-clarifications');
+  container.innerHTML = '';
+  for (const name of namesNeedingClarification(enriched, ref, state.geocache)) {
+    const key = normaliseName(name);
+    const cached = state.geocache[key];
+    const form = document.createElement('form');
+    const fields = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = t('clarifyLocation', { name: name || t('missingLocation') });
+    const explanation = document.createElement('p');
+    const candidates = cached?.candidates ?? [];
+    explanation.textContent = candidates.length ? t('locationAmbiguous')
+      : cached?.needsStopLookup ? t('locationNeedsStopLookup') : t('locationNotFound');
+    fields.append(legend, explanation);
+    if (candidates.length) {
+      const label = document.createElement('label');
+      label.textContent = t('locationMatches');
+      const select = document.createElement('select');
+      const placeholder = document.createElement('option');
+      placeholder.textContent = t('locationChoose');
+      placeholder.value = '';
+      select.append(placeholder);
+      candidates.forEach((candidate, i) => {
+        const option = document.createElement('option');
+        option.value = String(i);
+        option.textContent = candidate.label;
+        select.append(option);
+      });
+      select.addEventListener('change', () => {
+        if (select.value === '') return;
+        const { lat, lng } = candidates[Number(select.value)];
+        state.geocache[key] = { lat, lng };
+        writeJson(STORAGE.geocache, state.geocache);
+        render();
+      });
+      label.append(select);
+      fields.append(label);
+    }
+    const label = document.createElement('label');
+    label.textContent = t('locationDetails');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.required = true;
+    input.value = cached?.query ?? name;
+    label.append(input);
+    const button = document.createElement('button');
+    button.type = 'submit';
+    button.textContent = t('locationSearch');
+    const ignore = document.createElement('button');
+    ignore.type = 'button';
+    ignore.className = 'secondary';
+    ignore.textContent = t('ignoreLocation');
+    ignore.addEventListener('click', () => {
+      if (state.abort) return;
+      if (!state.ignoredLocations.some((item) => normaliseName(item) === key)) state.ignoredLocations.push(name);
+      writeJson(STORAGE.ignoredLocations, state.ignoredLocations);
+      render();
+    });
+    const actions = document.createElement('div');
+    actions.className = 'estimate-actions';
+    actions.append(button, ignore);
+    fields.append(label, actions);
+    form.append(fields);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      input.value = input.value.trim();
+      if (!input.reportValidity()) return;
+      runEstimate([name], { [key]: input.value });
+    });
+    container.append(form);
+  }
+}
+
+async function runEstimate(requestedNames, queries = {}) {
+  if (state.abort) return;
   const ref = await loadReference();
-  const enriched = enrichTrips(state.trips, ref, state.geocache);
-  const names = namesNeedingGeocode(enriched, ref, state.geocache);
+  const enriched = enrichTrips(partitionTrips().included, ref, state.geocache);
+  const names = requestedNames ?? namesNeedingGeocode(enriched, ref, state.geocache);
   if (!names.length) return;
   state.abort = new AbortController();
   $('estimate-button').hidden = true;
   $('estimate-cancel').hidden = false;
+  for (const fields of $('estimate-clarifications').querySelectorAll('fieldset')) fields.disabled = true;
   showError();
   try {
     await geocodeNames(names, state.geocache, {
+      queries,
       signal: state.abort.signal,
       onProgress: (done, total) => {
         setMessage('estimate-progress', () => t('estimateProgress', { done, total }));
@@ -532,13 +674,47 @@ function init() {
     $('summary-error').hidden = false;
   });
   $('year-select').addEventListener('change', (e) => { state.year = e.target.value; render(); });
-  $('estimate-button').addEventListener('click', runEstimate);
+  $('estimate-button').addEventListener('click', () => runEstimate());
   $('estimate-cancel').addEventListener('click', () => state.abort?.abort());
   $('savings-banner-close').addEventListener('click', () => { state.bannerClosed = true; $('savings-banner').hidden = true; });
 
+  state.ignored = readJson(STORAGE.ignored, []);
+  if (!Array.isArray(state.ignored)) {
+    console.warn('Invalid saved ignored rows');
+    state.ignored = [];
+  }
+  const ignoredJourneys = state.ignored.filter((row) => !isIntercityDirectSurcharge(row));
+  if (ignoredJourneys.length !== state.ignored.length) {
+    state.ignored = ignoredJourneys;
+    writeJson(STORAGE.ignored, state.ignored);
+  }
+  state.ignoredLocations = readJson(STORAGE.ignoredLocations, []);
+  if (!Array.isArray(state.ignoredLocations) || state.ignoredLocations.some((name) => typeof name !== 'string')) {
+    console.warn('Invalid saved ignored locations');
+    state.ignoredLocations = [];
+  }
   state.trips = readJson(STORAGE.trips, null);
+  if (Array.isArray(state.trips)) {
+    const kept = [];
+    const ignored = [];
+    for (const trip of state.trips) {
+      if (isIntercityDirectSurcharge(trip)) continue;
+      if (hasUnknownEndpoint(trip)) {
+        ignored.push({ date: trip.date, dateText: '', checkIn: trip.checkIn, from: trip.from, to: trip.to, product: trip.product });
+      } else {
+        kept.push(isTrainTrip(trip) && trip.mode !== 'Train' ? { ...trip, mode: 'Train' } : trip);
+      }
+    }
+    if (ignored.length) {
+      state.ignored.push(...ignored);
+      writeJson(STORAGE.ignored, state.ignored);
+    }
+    state.trips = kept;
+    writeJson(STORAGE.trips, state.trips);
+  }
   state.meta = readJson(STORAGE.meta, null);
   state.geocache = readJson(STORAGE.geocache, {});
+  if (prepareGeocodeCache(state.geocache)) writeJson(STORAGE.geocache, state.geocache);
   const savedLanguage = readJson(LANGUAGE_STORAGE, 'en');
   if (savedLanguage !== 'en' && savedLanguage !== 'nl') console.warn('Unsupported saved language:', savedLanguage);
   setLanguage(savedLanguage === 'nl' ? 'nl' : 'en');

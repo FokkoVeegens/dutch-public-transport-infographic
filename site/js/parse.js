@@ -2,8 +2,23 @@
 
 export const MODE_LABELS = {
   Treinreizen: 'Train',
+  'Reizen op Rekening Trein': 'Train',
   'Bus, Tram en Metroreizen': 'Bus/tram/metro',
 };
+
+export function isTrainTrip(trip) {
+  return MODE_LABELS[trip.product] === 'Train';
+}
+
+export function isIntercityDirectSurcharge(trip) {
+  return /^intercity direct toeslag$/i.test(String(trip.product ?? '').trim());
+}
+
+const containsUnknown = (value) => /onbekend/i.test(String(value ?? ''));
+
+export function hasUnknownEndpoint(trip) {
+  return containsUnknown(trip.from) || containsUnknown(trip.to);
+}
 
 const REQUIRED_COLUMNS = ['Datum', 'Product'];
 
@@ -52,10 +67,10 @@ export function parseCsv(text, delimiter) {
   return rows.filter((r) => r.some((v) => v !== ''));
 }
 
-export async function readJourneyFile(file) {
+export async function readJourneyFile(file, { onIgnored } = {}) {
   const buffer = await file.arrayBuffer();
   if (/\.csv$/i.test(file.name)) {
-    return rowsToTrips(parseCsv(new TextDecoder('utf-8').decode(buffer)));
+    return rowsToTrips(parseCsv(new TextDecoder('utf-8').decode(buffer)), { onIgnored });
   }
   const { default: parseWorkbook } = await import('../vendor/tabularjs.esm.js');
   let workbook;
@@ -67,7 +82,7 @@ export async function readJourneyFile(file) {
   }
   const sheet = workbook.worksheets?.[0];
   if (!sheet || !Array.isArray(sheet.data)) throw new JourneyFileError('noWorksheet');
-  return rowsToTrips(sheet.data, { date1904: workbook.date1904 === true });
+  return rowsToTrips(sheet.data, { date1904: workbook.date1904 === true, onIgnored });
 }
 
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -122,10 +137,6 @@ export function weekdayOf(isoDate) {
   return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
 }
 
-/**
- * Converts a 2D array (the first row containing the required columns is the header) into trips.
- * Throws an Error with a user-facing message when the file is not a journey export.
- */
 /** '1e' / '1' -> 1, '2e' / '2' -> 2, anything else (bus, tram, metro) -> null. */
 export function parseTravelClass(value) {
   const m = String(value ?? '').trim().match(/^([12])/);
@@ -143,7 +154,8 @@ export function locationsFromDescription(value) {
   return parts.length === 2 && parts[0] && parts[1] ? { from: parts[0].trim(), to: parts[1].trim() } : null;
 }
 
-export function rowsToTrips(rows, { date1904 = false } = {}) {
+/** Converts export rows into trips and reports unknown endpoints through onIgnored. */
+export function rowsToTrips(rows, { date1904 = false, onIgnored } = {}) {
   const headerIndex = rows.findIndex((r) => Array.isArray(r)
     && REQUIRED_COLUMNS.every((c) => r.some((v) => String(v ?? '').trim() === c)));
   if (headerIndex < 0) {
@@ -156,6 +168,8 @@ export function rowsToTrips(rows, { date1904 = false } = {}) {
     product: col('Product'),
     from: col('From') >= 0 ? col('From') : col('Vertrek'),
     to: col('To') >= 0 ? col('To') : col('Bestemming'),
+    departure: col('Vertrek'),
+    destination: col('Bestemming'),
     checkIn: col('Check in'),
     checkOut: col('Check uit'),
     fare: col('Prijs (excl. btw)'),
@@ -169,21 +183,35 @@ export function rowsToTrips(rows, { date1904 = false } = {}) {
   };
 
   const trips = [];
+  let ignoredCount = 0;
   for (const row of rows.slice(headerIndex + 1)) {
     if (!Array.isArray(row)) continue;
     const date = parseDate(get(row, idx.date), date1904);
     const product = text(row, idx.product);
-    if (!date || !product) continue;
+    if (isIntercityDirectSurcharge({ product })) continue;
     const checkIn = parseTime(get(row, idx.checkIn));
     const checkOut = parseTime(get(row, idx.checkOut));
+    let from = text(row, idx.from);
+    let to = text(row, idx.to);
+    if (!from && !to) ({ from, to } = locationsFromDescription(get(row, idx.description)) ?? { from, to });
+    const departure = text(row, idx.departure);
+    const destination = text(row, idx.destination);
+    const unknownFrom = [from, departure].find(containsUnknown);
+    const unknownTo = [to, destination].find(containsUnknown);
+    if (unknownFrom || unknownTo) {
+      ignoredCount++;
+      onIgnored?.({
+        date, dateText: date ? '' : text(row, idx.date), checkIn,
+        from: unknownFrom ?? (from || departure), to: unknownTo ?? (to || destination), product,
+      });
+      continue;
+    }
+    if (!date || !product) continue;
     let durationMin = null;
     if (checkIn && checkOut) {
       durationMin = minutesOf(checkOut) - minutesOf(checkIn);
       if (durationMin < 0) durationMin += 1440;
     }
-    let from = text(row, idx.from);
-    let to = text(row, idx.to);
-    if (!from && !to) ({ from, to } = locationsFromDescription(get(row, idx.description)) ?? { from, to });
     // Rows without any location or check-in/out (e.g. "Correctietarieven") are charges, not journeys.
     if (!from && !to && !checkIn && !checkOut) continue;
     trips.push({
@@ -200,7 +228,7 @@ export function rowsToTrips(rows, { date1904 = false } = {}) {
       travelClass: parseTravelClass(get(row, idx.travelClass)),
     });
   }
-  if (!trips.length) throw new JourneyFileError('noJourneys');
+  if (!trips.length && !ignoredCount) throw new JourneyFileError('noJourneys');
   trips.sort((a, b) => (a.date + (a.checkIn ?? '')).localeCompare(b.date + (b.checkIn ?? '')));
   return trips;
 }

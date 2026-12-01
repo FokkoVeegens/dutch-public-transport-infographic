@@ -1,5 +1,5 @@
 // Distance enrichment: NS tariff distances for train trips, straight-line estimates otherwise.
-import { parseCsv } from './parse.js?v=language-switch-1';
+import { isTrainTrip, parseCsv } from './parse.js?v=train-on-account-1';
 
 // Export names that differ from every name variant in the stations dataset.
 const STATION_NAME_ALIASES = {
@@ -8,6 +8,17 @@ const STATION_NAME_ALIASES = {
 };
 
 export const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
+
+const TRANSIT_STOP_TYPES = new Map([
+  ['highway', new Set(['bus_stop', 'platform'])],
+  ['railway', new Set(['station', 'halt', 'tram_stop', 'stop', 'platform', 'subway_entrance'])],
+  ['public_transport', new Set(['station', 'platform', 'stop_position', 'stop_area'])],
+  ['amenity', new Set(['bus_station'])],
+]);
+
+function isTransitStop(place) {
+  return TRANSIT_STOP_TYPES.get(place.category)?.has(place.type) ?? false;
+}
 
 export function normaliseName(name) {
   return String(name ?? '')
@@ -85,12 +96,41 @@ export function haversineKm(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+function resolveCandidateLocations(query, candidates) {
+  const distinct = [];
+  for (const candidate of candidates) {
+    if (!distinct.some((other) => haversineKm(other, candidate) <= 1)) distinct.push(candidate);
+  }
+  return distinct.length === 1
+    ? { lat: distinct[0].lat, lng: distinct[0].lng }
+    : { query, candidates: distinct };
+}
+
+/** Updates saved unresolved results to use stop classifications and the nearby-location rule. */
+export function prepareGeocodeCache(geocache) {
+  let changed = false;
+  for (const [key, result] of Object.entries(geocache)) {
+    if (!Array.isArray(result?.candidates) || result.candidates.length === 0) continue;
+    if (result.candidates.some((candidate) => !candidate?.category || !candidate?.type)) {
+      geocache[key] = { query: result.query, candidates: [], needsStopLookup: true };
+      changed = true;
+      continue;
+    }
+    const resolved = resolveCandidateLocations(result.query, result.candidates.filter(isTransitStop));
+    if (!resolved.candidates || resolved.candidates.length < result.candidates.length) {
+      geocache[key] = resolved;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 /** Coordinates from the bundled station list first, then from the user's geocode cache. */
 export function locate(ref, geocache, name) {
   const code = findStationCode(ref, name);
   if (code && ref.coords.has(code)) return ref.coords.get(code);
   const cached = geocache?.[normaliseName(name)];
-  return cached ?? null;
+  return Number.isFinite(cached?.lat) && Number.isFinite(cached?.lng) ? cached : null;
 }
 
 /**
@@ -101,7 +141,7 @@ export function enrichTrips(trips, ref, geocache = {}) {
   return trips.map((t) => {
     let distanceKm = null;
     let distanceSource = null;
-    if (t.product === 'Treinreizen') {
+    if (isTrainTrip(t)) {
       distanceKm = tariffDistance(ref, t.from, t.to);
       if (distanceKm != null) distanceSource = 'tariff';
     }
@@ -130,6 +170,19 @@ export function namesNeedingGeocode(enrichedTrips, ref, geocache = {}) {
   return [...names];
 }
 
+/** Missing endpoints and completed lookups that need more information or a choice. */
+export function namesNeedingClarification(enrichedTrips, ref, geocache = {}) {
+  const names = new Map();
+  for (const trip of enrichedTrips) {
+    if (trip.distanceKm != null) continue;
+    for (const name of [trip.from, trip.to]) {
+      const key = normaliseName(name);
+      if (!locate(ref, geocache, name) && (!key || key in geocache)) names.set(key, name);
+    }
+  }
+  return [...names.values()];
+}
+
 const sleep = (ms, signal) => new Promise((resolve, reject) => {
   const timer = setTimeout(resolve, ms);
   signal?.addEventListener('abort', () => { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); }, { once: true });
@@ -146,10 +199,14 @@ export class LookupError extends Error {
 }
 
 const MAX_RETRY_WAIT_MS = 60_000;
+let lastLookupAt = 0;
 
 /** Fetches with retries on 429/503, honouring Retry-After (seconds) when the browser can read it. */
-async function fetchLookup(url, { fetchFn, signal, retries, retryDelayMs, onRetry }) {
+async function fetchLookup(url, { fetchFn, signal, retries, retryDelayMs, onRetry, delayMs }) {
   for (let attempt = 0; ; attempt++) {
+    const waitMs = delayMs - (Date.now() - lastLookupAt);
+    if (waitMs > 0) await sleep(waitMs, signal);
+    lastLookupAt = Date.now();
     let res;
     try {
       res = await fetchFn(url, { signal, headers: { Accept: 'application/json' } });
@@ -177,25 +234,42 @@ async function fetchLookup(url, { fetchFn, signal, retries, retryDelayMs, onRetr
 
 /**
  * Looks up names with OpenStreetMap Nominatim, one request per second as its usage policy requires.
- * Results (including misses, stored as null) are written into `geocache`, so an interrupted run keeps its progress.
+ * Ambiguous results and misses retain their query and candidates for user clarification.
+ * Results are stored under the original name even when a more specific query is supplied.
  */
 export async function geocodeNames(names, geocache, {
-  fetchFn = fetch, onProgress, onRetry, signal, delayMs = 1100, retries = 2, retryDelayMs = 5000,
+  fetchFn = fetch, onProgress, onRetry, signal, delayMs = 1100, retries = 2, retryDelayMs = 5000, queries = {},
 } = {}) {
   for (let i = 0; i < names.length; i++) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
     const name = names[i];
-    const url = `${NOMINATIM_URL}?format=jsonv2&limit=1&countrycodes=nl&q=${encodeURIComponent(name)}`;
-    const res = await fetchLookup(url, { fetchFn, signal, retries, retryDelayMs, onRetry });
-    let hit;
+    const key = normaliseName(name);
+    const query = queries[key] ?? name;
+    const url = `${NOMINATIM_URL}?format=jsonv2&limit=40&countrycodes=nl&layer=poi,railway&q=${encodeURIComponent(query)}`;
+    const res = await fetchLookup(url, { fetchFn, signal, retries, retryDelayMs, onRetry, delayMs });
+    let candidates;
     try {
-      [hit] = await res.json();
+      const hits = await res.json();
+      if (!Array.isArray(hits)) throw new Error('Expected locations');
+      candidates = hits.map((hit) => {
+        if (typeof hit?.category !== 'string' || !hit.category.trim()
+          || typeof hit?.type !== 'string' || !hit.type.trim()
+          || hit?.lat == null || hit?.lon == null || String(hit.lat).trim() === '' || String(hit.lon).trim() === '') {
+          throw new Error('Invalid location fields');
+        }
+        const lat = Number(hit.lat);
+        const lng = Number(hit.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+          throw new Error('Invalid coordinates');
+        }
+        return { lat, lng, label: String(hit.display_name ?? `${lat}, ${lng}`), category: hit.category, type: hit.type };
+      }).filter(isTransitStop);
     } catch {
       throw new LookupError('OpenStreetMap sent an unexpected response.', 'http');
     }
-    geocache[normaliseName(name)] = hit ? { lat: Number(hit.lat), lng: Number(hit.lon) } : null;
-    onProgress?.(i + 1, names.length, name, Boolean(hit));
-    if (i < names.length - 1) await sleep(delayMs, signal);
+    const result = resolveCandidateLocations(query, candidates);
+    geocache[key] = result;
+    onProgress?.(i + 1, names.length, name, !result.candidates);
   }
   return geocache;
 }

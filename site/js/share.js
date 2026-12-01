@@ -1,4 +1,4 @@
-import { availableYears, filterYear, kpis } from './analytics.js?v=language-switch-1';
+import { availableYears, filterYear, kpis } from './analytics.js?v=train-on-account-1';
 import { formatNumber, translate } from './i18n.js?v=language-switch-1';
 
 const SITE_URL = 'https://fokkoveegens.github.io/dutch-public-transport-infographic/';

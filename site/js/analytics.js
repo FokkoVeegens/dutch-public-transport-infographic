@@ -1,6 +1,7 @@
 // Pure aggregation functions over enriched trips (see distances.enrichTrips).
 
 import { formatNumber, monthsFor, translate, weekdaysFor } from './i18n.js?v=language-switch-1';
+import { isTrainTrip } from './parse.js?v=train-on-account-1';
 
 export const WEEKDAYS = weekdaysFor('en');
 export const MONTHS = monthsFor('en');
@@ -126,7 +127,7 @@ const median = (xs) => {
  * on the same route in the same year and period (peak/off-peak); unmatched trips are skipped.
  */
 export function classSummary(trips) {
-  const train = trips.filter((t) => t.product === 'Treinreizen');
+  const train = trips.filter(isTrainTrip);
   const classOf = (t) => (t.travelClass === 1 ? 1 : 2);
   const byClass = { 1: { trips: 0, km: 0, fare: 0, peak: 0 }, 2: { trips: 0, km: 0, fare: 0, peak: 0 } };
   const secondFares = new Map();
@@ -155,7 +156,7 @@ export function classSummary(trips) {
 /** Train kilometres per month split by class, in the same shape as monthlyKmByMode. */
 export function monthlyKmByClass(trips, year, language = 'en') {
   const train = trips
-    .filter((t) => t.product === 'Treinreizen')
+    .filter(isTrainTrip)
     .map((t) => ({ ...t, mode: CLASS_LABELS[t.travelClass === 1 ? 1 : 2] }));
   const result = monthlyKmByMode(train, year, language);
   const ordered = {};

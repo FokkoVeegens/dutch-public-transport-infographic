@@ -19,6 +19,12 @@ Use the UK and Dutch flags to switch between English (the default) and Dutch.
 2. Drop the file onto the page or choose it from your device.
 3. Select a year, or choose **All years**, to update the dashboard.
 4. If some distances are missing, optionally estimate them using OpenStreetMap.
+   The search uses public transport stops and stations, rather than unrelated
+   places with the same name. Nearby matches within 1 km are treated as one
+   location. If a stop cannot be found or has distinct matches, choose a
+   location or add details (such as the city or street) and search again. You
+   can also ignore a location to exclude its trips from this report, and
+   include it again later.
 5. Choose **Download summary image** to preview a shareable image. From the
    preview, download the PNG or share it directly if your browser supports
    sharing image files.
@@ -44,12 +50,14 @@ browser.
 ## Privacy
 
 Trip data is parsed and analysed locally in your browser. The dashboard saves
-the trip details needed for its views in browser local storage so the data is
-available when you return. Names and card numbers are not stored. Removing your
-data clears the saved trips and geocoding cache from that browser. Your language
-choice is saved separately in the browser and is not removed with journey data.
+the trip details needed for its views, ignored-row details and location-ignore
+choices in browser local storage so the data is available when you return.
+Cardholder names and card numbers are not stored. Removing your data clears the
+saved trips, ignored rows and choices, and geocoding cache from that browser.
+Your language choice is saved separately and is not removed with journey data.
 
-If you choose to estimate missing distances, stop names are sent to Nominatim
+If you choose to estimate missing distances, stop names and any location details
+you submit for a refined search are sent to Nominatim
 for lookup; journey dates, times, fares, and card details are not sent. Sharing
 the summary image with another app sends that image through the app you choose.
 Do not commit personal journey exports or analysis outputs to this repository.
