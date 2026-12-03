@@ -67,7 +67,8 @@ The published site uses [Umami Cloud](https://umami.is/) for cookieless visit
 statistics. Umami does not use cookies or browser storage. It receives page
 visit details such as the page address (without query string or fragment), page
 title, referrer, browser, device type, screen size, language, and approximate
-location derived from the IP address; Umami does not store the IP address.
+location derived from the IP address; Umami does not keep the IP address in its
+analytics records.
 Journey files, trip data, place lookups, and summary images are never sent to
 Umami, and no custom events are tracked. Tracking is skipped when the browser
 sends a Do Not Track signal and when the site runs anywhere other than

@@ -103,6 +103,16 @@ test('static page translations switch text, markup and accessible names in both 
   }
 });
 
+test('the Umami tracker keeps its domain restriction and privacy flags', () => {
+  const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+  const tag = html.match(/<script[^>]*cloud\.umami\.is[^>]*>/)?.[0];
+  assert.ok(tag, 'Umami script tag');
+  for (const attribute of ['data-domains="fokkoveegens.github.io"', 'data-exclude-search="true"',
+    'data-exclude-hash="true"', 'data-do-not-track="true"']) {
+    assert.ok(tag.includes(attribute), attribute);
+  }
+});
+
 test('all dynamic interface messages exist in both languages', () => {
   const values = {
     count: 1, measured: 1, total: 1, unknown: 1, stops: 1, done: 1, wait: 1, peak: 1, matched: 1, share: 1,
