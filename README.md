@@ -63,6 +63,16 @@ for lookup; journey dates, times, fares, and card details are not sent. Sharing
 the summary image with another app sends that image through the app you choose.
 Do not commit personal journey exports or analysis outputs to this repository.
 
+The published site uses [Umami Cloud](https://umami.is/) for anonymous visit
+statistics. Umami does not use cookies or browser storage. It receives page
+visit details such as the page address (without query string or fragment), page
+title, referrer, browser, device type, screen size, language, and approximate
+location derived from the IP address; Umami does not store the IP address.
+Journey files, trip data, place lookups, and summary images are never sent to
+Umami, and no custom events are tracked. Tracking is skipped when the browser
+sends a Do Not Track signal and when the site runs anywhere other than
+`fokkoveegens.github.io`.
+
 This site is not affiliated with NS. Distances, estimates, and cost comparisons
 may be incomplete or inaccurate; see the disclaimer on the dashboard.
 
