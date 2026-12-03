@@ -63,7 +63,7 @@ for lookup; journey dates, times, fares, and card details are not sent. Sharing
 the summary image with another app sends that image through the app you choose.
 Do not commit personal journey exports or analysis outputs to this repository.
 
-The published site uses [Umami Cloud](https://umami.is/) for anonymous visit
+The published site uses [Umami Cloud](https://umami.is/) for cookieless visit
 statistics. Umami does not use cookies or browser storage. It receives page
 visit details such as the page address (without query string or fragment), page
 title, referrer, browser, device type, screen size, language, and approximate
