@@ -25,7 +25,7 @@ Use the UK and Dutch flags to switch between English (the default) and Dutch.
    location or add details (such as the city or street) and search again. You
    can also ignore a location to exclude its trips from this report, and
    include it again later.
-5. Choose **Download summary image** to preview a shareable image. From the
+5. Choose **Share summary** to preview a shareable image. From the
    preview, download the PNG or share it directly if your browser supports
    sharing image files.
 
